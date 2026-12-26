@@ -1,6 +1,6 @@
 # Run the real Hecate model on a generated input
 
-We checked this CPU workflow on WSL2 Ubuntu 24.04.3 with CPython 3.12.3 on x86-64. Start in the project root. Use a new environment and a trusted local wheel directory containing the matching PyPI packages and the official PyTorch CPU wheel for 2.9.1. This optional lock is specific to those Linux builds. A compatible existing environment can skip the first three setup commands.
+We checked this CPU workflow on WSL2 Ubuntu 24.04.3 with CPython 3.12.3 on x86-64. Start in the project root. Use a new environment and a trusted local wheel directory containing the matching PyPI packages and the official PyTorch CPU wheel for 2.9.1. This optional lock is specific to those Linux builds. If you have already activated a compatible Python 3.12 environment, keep the shell options and skip the three lines that create and activate the environment and run pip.
 
 ```bash
 set -euo pipefail
@@ -17,7 +17,7 @@ python -B -m unittest discover -s bench -p 'test_*.py'
 
 These generated checks expect eight arithmetic passes, eight I/O passes, seven carry cases ending in `PASS` and nine unit tests ending in `OK`. They never open a checkpoint. Stop here for a model-free check.
 
-For a prediction, follow the [offline provider layout](../USAGE.md#install-the-providers-and-weights) and preserve the MIT notice. Use the two trusted files under `ref/main/` and the original `weights/hecate_9.6um.pth`. Keep the same Bash session at the project root.
+For a prediction, follow the [offline provider layout](../USAGE.md#install-the-providers-and-weights) and preserve the MIT notice. Use the two trusted files under `ref/main/` and the original `weights/hecate_9.6um.pth`. Keep the same Bash session at the project root. Each trial needs unused names for `fold.npy`, `rows` and `stock`. The first file is created exclusively. Repeat in a fresh directory with the same provider layout.
 
 ```bash
 export TORCH_FORCE_WEIGHTS_ONLY_LOAD=1

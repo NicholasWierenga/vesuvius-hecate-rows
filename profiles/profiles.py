@@ -3,10 +3,15 @@ import argparse
 import json
 from pathlib import Path
 import sys
+import zlib
 
 import numpy as np
-from PIL import Image
+from PIL import Image, PngImagePlugin
 import zarr
+
+
+MAX_PIXELS = 384 * 1024**2
+MAX_AXIS = 131072
 
 
 class QueryError(ValueError):
@@ -51,7 +56,8 @@ def metadata(root):
             and type(side["stride"]) is int and 1 <= side["stride"] <= 4 * depth
             and side["probabilities"] == "uint8 = round(255 * probability); no min-max scaling",
             "unknown head or scale")
-    require(side["shape_yx"] == [h, w] and attr["axes"] == ["z", "y", "x"]
+    require(side["shape_yx"] == [h, w] and all(type(n) is int for n in side["shape_yx"])
+            and attr["axes"] == ["z", "y", "x"]
             and attr["z_order"] == "same as input" and attr["spacing_um"] == [pitch] * 3
             and type(pitch) in (float, int) and abs(pitch / nominal - 1) <= 0.02,
             "unexpected geometry")
@@ -67,7 +73,48 @@ def metadata(root):
     return (nz, h, w), pitch, reverse, lo, hi
 
 
-def profiles(bundle, points, reference_z=None):
+def _read_head(path, w, h, coords, max_pixels):
+    """Keep Pillow's default guard intact. An explicit cap applies to this PNG only."""
+    area = w * h
+    if max_pixels is not None:
+        require(type(max_pixels) is int and 1 <= max_pixels <= MAX_PIXELS,
+                f"--max-pixels must be an integer from 1 to {MAX_PIXELS}")
+        require(max(w, h) <= MAX_AXIS, f"trusted PNG axis exceeds {MAX_AXIS} pixels")
+        require(area <= max_pixels, f"PNG requires {area} pixels, above --max-pixels")
+    with path.open("rb") as source:
+        # Inspect the real IHDR before any decoder is allowed to allocate pixels.
+        header = source.read(33)
+        require(len(header) == 33 and header[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+                and header[24:28] == b"\x08\x00\x00\x00" and header[28] in (0, 1)
+                and zlib.crc32(header[12:29]) == int.from_bytes(header[29:33], "big"),
+                "expected a valid 8-bit grayscale PNG header")
+        require((int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")) == (w, h),
+                "PNG dimensions disagree with paired metadata")
+        source.seek(0)
+        try:
+            if max_pixels is None:
+                image = Image.open(source, formats=["PNG"])
+            else:
+                # Use only the PNG plugin with the exact area limit checked above.
+                # No assignment to Image.MAX_IMAGE_PIXELS, even during decoding.
+                with PngImagePlugin.PngImageFile(source) as probe:
+                    probe.verify()
+                source.seek(0)
+                image = PngImagePlugin.PngImageFile(source)
+            with image:
+                require(image.size == (w, h) and image.mode == "L" and image.n_frames == 1
+                        and "transparency" not in image.info, "invalid head image")
+                return [image.getpixel(xy) for xy in coords]
+        except (Image.DecompressionBombError, Image.DecompressionBombWarning):
+            if max_pixels is None and area <= MAX_PIXELS and max(w, h) <= MAX_AXIS:
+                raise QueryError(f"Pillow refused this {w} x {h} PNG. For a verified, trusted local "
+                                 f"bundle with enough memory, retry with --max-pixels {area}") from None
+            raise QueryError("PNG exceeds the supported image limits") from None
+        except SyntaxError:
+            raise QueryError("invalid PNG data") from None
+
+
+def profiles(bundle, points, reference_z=None, *, max_pixels=None):
     """Return a JSON-ready object. Optional support is caller-supplied CT evidence."""
     root = Path(bundle)
     shape, pitch, reverse, lo, hi = metadata(root)
@@ -88,15 +135,7 @@ def profiles(bundle, points, reference_z=None):
         coords.append((x, y))
 
     unique = list(dict.fromkeys(coords))
-    with (root / "image.png").open("rb") as source:
-        # Lower bit depths can also be exposed by Pillow as mode L.
-        header = source.read(26)
-        require(header[12:16] == b"IHDR" and header[24:26] == bytes((8, 0)),
-                "expected an 8-bit grayscale PNG")
-        source.seek(0)
-        with Image.open(source, formats=["PNG"]) as im:
-            require(im.size == (w, h) and im.mode == "L" and im.n_frames == 1, "invalid head image")
-            flat = [im.getpixel(xy) for xy in unique]
+    flat = _read_head(root / "image.png", w, h, unique, max_pixels)
     # The saved array has already been returned to native Z order. Broadcast
     # (1,planes) and (points,1) for a single grouped coordinate selection.
     volume = zarr.open_array(root / "volume.zarr", mode="r", zarr_format=2)
@@ -126,13 +165,16 @@ def main(argv=None):
                         help="zero-based PNG column and row, repeatable")
     source.add_argument("--points", help="JSON list of {x,y,supported?} objects, or - for stdin")
     parser.add_argument("--reference-z", type=int, help="native input plane for optional signed offsets")
+    parser.add_argument("--max-pixels", type=int, metavar="N",
+                        help=f"only for verified local PNGs, set a pixel cap for this query "
+                             f"(1 to {MAX_PIXELS}, at most {MAX_AXIS} per axis). Default: Pillow guard")
     args = parser.parse_args(argv)
     try:
         if args.xy:
             points = [dict(x=x, y=y) for x, y in args.xy]
         else:
             points = parse(sys.stdin.read() if args.points == "-" else Path(args.points).read_bytes())
-        result = profiles(args.bundle, points, args.reference_z)
+        result = profiles(args.bundle, points, args.reference_z, max_pixels=args.max_pixels)
     except QueryError as error:
         parser.error(str(error))
     except (OSError, KeyError, TypeError, ValueError, RuntimeError, Image.DecompressionBombError):

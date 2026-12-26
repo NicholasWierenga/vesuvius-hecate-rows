@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <title>Depth Desk · Hecate Rows</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="m2 20 16 8 16-8M2 25l16 8 16-8"/>
+        <path d="M2 14 18 6l16 8-16 8z"/>
+        <path class="probe" d="M18 3v10"/>
+        <circle class="probe" cx="18" cy="15" r="2"/>
+      </svg>
+      <h1>Depth Desk</h1>
+    </div>
+    <div class="dataset">
+      <span id="source"></span>
+      <span id="dimensions"></span>
+    </div>
+    <span id="mode"></span>
+  </header>
+
+  <main>
+    <section class="panel map-panel" aria-labelledby="map-title">
+      <div class="head">
+        <h2 id="map-title">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4M6 10h8m-4-4v8"/>
+          </svg>
+          2D score map
+        </h2>
+        <div class="tools" role="group" aria-label="Map magnification">
+          <div class="zoom">
+            <button id="zoomOut" type="button" title="Zoom out" aria-label="Zoom out">
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg>
+            </button>
+            <output id="zoomLabel" aria-label="Zoom"></output>
+            <button id="zoomIn" type="button" title="Zoom in" aria-label="Zoom in">
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg>
+            </button>
+          </div>
+          <button id="native" type="button" title="Request 100% zoom at the selected pixel (1)" aria-label="1:1 zoom at the selected pixel" aria-keyshortcuts="1">1:1</button>
+          <button id="fit" type="button" title="Fit whole map (F)" aria-keyshortcuts="F">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M2 7V3h4m8 0h4v4m0 6v4h-4m-8 0H2v-4"/>
+              <rect x="6" y="7" width="8" height="6" rx=".5"/>
+            </svg>
+            Fit
+          </button>
+        </div>
+      </div>
+      <div class="frame map-frame">
+        <canvas id="map" tabindex="0" aria-label="2D score map. Choose a pixel or enter its zero-based X and Y below." aria-describedby="mapScale keys mapError"></canvas>
+      </div>
+      <div class="map-readout">
+        <span id="mapError" role="alert"></span>
+        <span id="mapScale"></span>
+        <span id="cursor"></span>
+      </div>
+      <div class="navigation">
+        <div class="frame overview-frame">
+          <canvas id="overview" aria-label="Reduced overview. Click to select and center a pixel." title="Click the overview to select and center a pixel"></canvas>
+        </div>
+        <div class="location">
+          <form id="coords" aria-label="Inspect a native map pixel">
+            <label for="x" title="Native X">X</label>
+            <input id="x" type="number" aria-describedby="coordNote" min="0" step="1" inputmode="numeric" required autocomplete="off">
+            <label for="y" title="Native Y">Y</label>
+            <input id="y" type="number" aria-describedby="coordNote" min="0" step="1" inputmode="numeric" required autocomplete="off">
+            <button id="go" type="submit">Inspect</button>
+            <button id="copy" type="button" disabled title="Copy only the selected X and Y for profiles.py">Copy XY</button>
+          </form>
+          <p class="hint">Click to inspect · Drag to pan · Scroll to zoom</p>
+          <p class="hint" id="keys">On map · Arrows move XY · [ ] step Z · F fits · 1 sets 1:1</p>
+          <p class="hint" id="coordNote">In fields · Enter applies · Esc cancels</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel profile-panel" aria-labelledby="profile-title">
+      <div class="head">
+        <h2 id="profile-title">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M2 3v14h16M5 12l3-3 3 2 5-7"/>
+          </svg>
+          Depth profile
+        </h2>
+        <div class="scale">
+          <span id="selected"></span>
+          <span id="originNote">Scores · 0–255</span>
+        </div>
+      </div>
+      <div class="readings">
+        <div class="reading">
+          <span id="label2d">2D map byte</span>
+          <output id="value2d" aria-labelledby="label2d">—</output>
+          <span>Native pixel</span>
+        </div>
+        <div class="reading">
+          <span id="label3d">3D byte at render Z</span>
+          <output id="value3d" aria-labelledby="label3d" aria-describedby="storage">—</output>
+          <span id="storage">Loading…</span>
+        </div>
+      </div>
+      <div class="frame chart-frame">
+        <canvas id="profile" role="img" tabindex="-1" aria-label="Loading depth profile" aria-describedby="axisNote rangeNote" title="Click or drag to select a render plane"></canvas>
+      </div>
+      <div class="depth">
+        <div class="depth-controls">
+          <label for="z">Render Z</label>
+          <input id="z" type="range" min="0" step="1" aria-describedby="axisNote rangeNote">
+          <input id="zInput" type="number" min="0" step="1" inputmode="numeric" aria-label="Render Z index" aria-describedby="axisNote rangeNote depthNote" autocomplete="off">
+        </div>
+        <p id="depthNote" role="status" aria-live="polite"></p>
+        <div class="legend">
+          <span id="axisNote">Plane index from 0</span>
+          <span id="rangeNote"></span>
+          <span class="hatching">Unscored</span>
+        </div>
+        <p class="support">CT support <output id="support">Unknown</output> · Scores omit input coverage.</p>
+        <p class="fill-note">Absent tiles read as 0. A lost tile looks the same.</p>
+      </div>
+    </section>
+
+    <section class="panel slices-panel" aria-labelledby="slices-title">
+      <div class="head">
+        <h2 id="slices-title">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m2 6 8-4 8 4-8 4zM2 10l8 4 8-4M2 14l8 4 8-4"/>
+          </svg>
+          Score sections
+        </h2>
+        <span class="scale">Render Z ↓ · Axes fit separately</span>
+      </div>
+      <div class="slices">
+        <figure>
+          <figcaption>X × Z <span id="xzAt"></span></figcaption>
+          <div class="frame slice-frame">
+            <canvas id="xz" role="img" aria-label="X by render Z through the selected Y" title="Click to select X and render Z at this Y"></canvas>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>Y × Z <span id="yzAt"></span></figcaption>
+          <div class="frame slice-frame">
+            <canvas id="yz" role="img" aria-label="Y by render Z through the selected X" title="Click to select Y and render Z at this X"></canvas>
+          </div>
+        </figure>
+      </div>
+    </section>
+    <footer>
+      <div id="status" role="status" aria-live="polite" aria-atomic="true">Opening local pair…</div>
+      <span class="caveat">The 2D and 3D scores are separate. Neither establishes ink.</span>
+    </footer>
+  </main>
+  <noscript>Enable JavaScript to inspect this local pair.</noscript>
+</body>
+</html>

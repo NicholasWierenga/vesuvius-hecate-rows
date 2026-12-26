@@ -12,6 +12,7 @@ Use the [memory planner](USAGE.md#estimate-resources-before-downloading-weights)
 | --- | --- |
 | Run the real provider on invented input | [Linux CPU walkthrough](linux/README.md) |
 | Try the row writer offline | [Four-case worked example](example/README.md) |
+| Inspect the map, profile and two sections together | [Depth Desk](profiles/DESK.md) · `python -B profiles/depth_desk.py --demo --open` |
 | Query a completed pair at selected pixels | [Native depth profiles](profiles/README.md) |
 | Check the installation without a model or scan | [Environment setup](USAGE.md#check-your-environment), then [generated CPU checks](REPRODUCE.md#generated-checks) |
 | Run your own surface on CPU or CUDA | [Install the two provider files and one checkpoint](USAGE.md#install-the-providers-and-weights), then [run a job](USAGE.md#run-one-job) |
@@ -28,6 +29,12 @@ python -B plan_memory.py --shape 109 4096 4096 --chunk-y 128 --spacing-um 2.399 
 ```
 
 The example should print four passes. A separate [CPU and CUDA setup](USAGE.md) covers the real model. No model, checkpoint or surface is fetched by the example.
+
+## Inspect both predictions locally
+
+[Depth Desk](profiles/DESK.md) opens the completed folder directly. Choose an exact map pixel to see the depth scores at the same location, with uncomputed planes marked separately. The preview uses invented data. These are distinct model outputs and a zero value alone cannot establish what is in the source.
+
+![Generated Depth Desk preview with aligned map and depth views.](figures/depth-desk.png)
 
 ## What to supply
 
