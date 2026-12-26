@@ -1,0 +1,25 @@
+# Benchmark decisions
+
+This is the reader-facing record of the original experiment and its separately specified external-power continuation. The complete surface selection is in [the source lock](INPUT_LOCK.md). The original timestamped private records have SHA-256 `83e316555bc6a21f3f3f3c0c676b3ad43809bc0c370e58685b9bd068b5617cc3` (initial protocol) and `8c3b14b31913c0043f125a1a953593b51cc1a8cc25c8b7f5dd4218ec279664a4` (AC continuation). Hashes identify those records and do not independently prove when they were written.
+
+## Fixed endpoints
+
+Use local unnormalized ZYX uint8 data and the released strict EMA loader with verified checkpoints. Keep identical XY patch origins, nominal batch groups, precision, support, contribution order, clipping, quantization, compression and output settings. The coarse field uses reverse, 9.596 µm, batch 8 and stride 32. The fine field uses forward, 2.399 µm, batch 2 and stride 128. Both use explicit CUDA BF16. Only input-array setup is outside the timed operator. Use one timed process per measurement. Model import, initialization, all runtime data transfers, scratch setup and disposal, output encoding and process shutdown are included. Independent product verification and process orchestration outside the worker are excluded. No calibration on the large output, no retries for an undesirable time.
+
+The **primary comparison** is with the paired proposal P, which already shares features. S uses streamed row retirement. D uses a full in-memory float32 accumulator with the same source reader, shared feature calls, margin trimming, quantizer and final writer as S. D isolates the memory and time cost of retirement more closely. M is a separate check on the released two-pass implementation. Model-free tests precede the trained-model comparisons. Small GPU checks use odd depths, both orientations, sparse coverage, blank and shifted terminal origins. Compare the two real 512² samples on the orientations opposite those used for their main crops.
+
+Require zero differing decoded bytes across both heads, equal output metadata, and zero values outside the evaluated depth interval. Include all absent chunks as zero-fill according to the output schema. Report storage representation and file digest differences separately. The frame contract is the full input orientation and shape.
+
+## Decisions before timing
+
+- Capacity requires at least 50% less logical blend scratch than P, at least 50% smaller float accumulation than D, no hidden full-array staging, no repeated input chunk fetches, and no material extra GPU memory. Require elapsed time at most 110% of P and compare with D under the same limit for a general recommendation. Compare median times when the three rotations complete. Label a single complete comparison as feasibility evidence only.
+- A speed claim would require a median improvement of at least 20% at both spacings against the fastest matched alternative across three complete rotations, without material contention or a trade for worse correctness or resource use. Keep all times even if this fails. One instrumented host and one scan do not establish a speed ranking on other systems.
+- The [contiguous carry control](design/carry.md) is a supplemental synthetic check. A full RAM accumulator and a simple band can both avoid blend files. A comparison to the published CLI alone cannot prove that the circular scheme uniquely enables zero scratch.
+
+## Execution sequence
+
+The first large paired fine run completed on battery and is retained as P1. A guard prevented the next launch until external power was restored. The clock and power changes invalidate a time comparison with that run. Its eligible outputs and storage evidence were preserved. The continuation left the numerical recipe and source bytes unchanged and assigned the benchmark process three logical CPUs. No system-wide power or scheduler setting was changed. Each subsequent trial required external power at launch. Observations during the run are samples and do not guarantee constant load.
+
+The first AC rotation was fine S,D then coarse P,S,D and fine P. The original fine S10 and D10 were compared with P1, then the new AC P10 with S10. For a fresh reproduction, use S10 as the initial reference for both D10 and P10. There is no need to repeat the battery event. The remaining AC rotations were fixed as fine D,P,S and coarse S,D,P for suffix 11, then fine P,S,D and coarse D,P,S for suffix 12. Later trials compare against each spacing's P10. A separate large M run at each spacing is conditional on resources. The [reproduction guide](REPRODUCE.md) gives the precise commands. The [results](RESULTS.md) distinguish actually completed cases from the plan.
+
+Disk observations are logical or allocated temporary file bytes, separate from products. Process working-set samples may already include mapped pages. Measured and planned array payloads are distinct quantities. Zarr counters are calls and buffer sizes intercepted at the Python store boundary, with S and D direct chunk files counted by the writer. These are not device-level writes. No ink labels, accuracy or text are evaluated.
