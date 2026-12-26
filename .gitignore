@@ -38,6 +38,7 @@ inputs/receipts/
 *.jsonl
 *.csv
 !measurements.csv
+!extension/resources.csv
 *.xml
 *.h5
 *.bmp

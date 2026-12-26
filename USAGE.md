@@ -64,6 +64,10 @@ For a single job use the two files under `ref/main/` and the one checkpoint you 
 
 ## Check the input first
 
+The tests used regular uncompressed Zarr v2 arrays. Edge chunks can cover fewer logical pixels while retaining their full padded size on disk. Experimental variable-size chunk grids are outside the tested contract. If the planner cannot read a header, use the actual shape and storage chunk height. Use the measured pitch. Values at the exact two-percent tolerance boundary can fail the floating-point check.
+
+The folder containing the two completed outputs opens directly in [Depth Desk](profiles/DESK.md). Use its documented `python -B` command. In particular, Python isolated mode suppresses imports of the viewer's sibling modules.
+
 A valid array header does not prove that every stored object was copied. A missing Zarr chunk can look just like an intentional all-zero region, and the model skips blank windows. Use a verified complete, immutable copy and an inventory from the publisher or your own trusted source. The reference study includes a [separate input verifier](inputs/verify_inputs.py) for its exact preparation recipe. It is specific to those two fields.
 
 ## Run one job
