@@ -21,6 +21,7 @@ Use the [memory planner](USAGE.md#estimate-resources-before-downloading-weights)
 | Check a memory-saving change to simple carry | [Copy rows one plane at a time](design/CARRY2.md) · [Compare full-field measurements](native/RESULTS.md#a-simpler-way-to-keep-the-same-blend) |
 | Compare the buffer choices on generated data | [Two measured CPU workloads](design/BANDS.md) · [Try the three-way carry check](design/CARRY_STREAM.md) |
 | Compare a different way to buffer both outputs | [Try the optional Frontier CPU reducer](design/FRONTIER.md). Check the shape and callback rules first. |
+| Check memory on Windows | [Opt-in process and Job counters](native/HOST-PEAKS.md) · [Try a generated allocation](native/HOST-PEAKS.md#try-the-counters-without-a-model) |
 | Split a job while preserving patch partners | [Plan the inputs at a specified scratch limit](native/SPLIT.md) · [Catch a misplaced score on generated data](native/COMPARE.md) |
 | Check the complete field and the wide band | [Results](extension/README.md) · [Run the comparison](extension/REPLAY.md) |
 | Run the real provider on invented input | [Linux CPU walkthrough](linux/README.md) |

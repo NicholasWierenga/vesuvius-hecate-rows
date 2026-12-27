@@ -96,7 +96,7 @@ class JobLimits(c.Structure):
 
 
 @contextmanager
-def lifetime():
+def lifetime(*, peaks=None):
     """Attach before resuming. A noninherited job handle contains the venv's child too."""
     api = c.WinDLL("kernel32", use_last_error=True)
     api.CreateJobObjectW.restype = api.OpenProcess.restype = c.c_void_p
@@ -113,13 +113,19 @@ def lifetime():
                 check(api.AssignProcessToJobObject(handle, process), "Cannot contain worker")
             finally:
                 api.CloseHandle(process)
+            if peaks is not None:
+                peaks.bind(handle, p.pid, JobLimits)
             p.resume()
         yield attach
     finally:
-        check(api.CloseHandle(handle), "Cannot close job handle")
+        try:
+            check(api.CloseHandle(handle), "Cannot close job handle")
+        finally:
+            if peaks is not None:
+                peaks.close()
 
 
-def supervise(cmd, dest, timeout):
+def supervise(cmd, dest, timeout, *, peaks=None):
     import psutil
     tmp = dest / "tmp"
     tmp.mkdir()
@@ -132,14 +138,15 @@ def supervise(cmd, dest, timeout):
         active = set()
         try:
             proc.cpu_affinity(permitted[:3])
-            with lifetime() as attach:
+            options = {} if peaks is None else {"peaks": peaks}
+            with lifetime(**options) as attach:
                 check(mains(), "Start on mains power")
                 child = psutil.Popen(cmd, cwd=dest, env=child_environment(tmp), shell=False,
                                      stdin=subprocess.DEVNULL, stdout=sys.stderr, stderr=sys.stderr,
                                      creationflags=subprocess.CREATE_NEW_PROCESS_GROUP | 4)  # suspended
                 active.add(child)
                 attach(child)
-                return monitor(child, active, deadline, gpu, dest, start_free)
+                return monitor(child, active, deadline, gpu, dest, start_free, **options)
         finally:
             try:
                 cleanup(psutil, active)
@@ -147,7 +154,7 @@ def supervise(cmd, dest, timeout):
                 proc.cpu_affinity(permitted)
 
 
-def monitor(child, active, deadline, gpu, dest, start_free):
+def monitor(child, active, deadline, gpu, dest, start_free, *, peaks=None):
     import psutil
     while True:
         for p in tuple(active):
@@ -163,11 +170,16 @@ def monitor(child, active, deadline, gpu, dest, start_free):
                 active.discard(p)
         check(rss <= 23 * GIB // 2, "Worker tree exceeded 11.5 GiB RSS")
         check(start_free - headroom(dest) <= 22 * GIB, "Job disk allowance exceeded")
+        if peaks is not None:
+            peaks.sample(rss)
         gpu()
         check(time.monotonic() <= deadline, "Worker reached the time limit")
         if child.poll() is not None:
             check(not any(p != child and p.is_running() for p in active),
                   "Worker left an active descendant")
+            if peaks is not None and child.returncode == 0:
+                peaks.finish()
+                check(time.monotonic() <= deadline, "Host measurement reached the time limit")
             return child.returncode
         time.sleep(0.2)
 

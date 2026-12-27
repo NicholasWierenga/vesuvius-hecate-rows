@@ -180,6 +180,10 @@ Expect one response with `mode=check`, `status=ok` and `gpu_checked=false`. Each
 
 Run S only when ready. Stay in the same shell and run one block at a time. The worker timeout defaults to 5,400 seconds. `--timeout-seconds` accepts an integer from 1 through 5,400. No run starts another automatically.
 
+**Optional host memory report.** To require the [Windows memory counters](HOST-PEAKS.md), add `--host-peaks` once before `--input` in the S or C command you intend to use. Choose the setting before starting that run. The extra monitoring can affect timing. The flag applies only to `--run`.
+
+Capture the single JSON line privately, separately from stderr. The launcher does not copy this report into `stats.json`. With this option require `host_peaks.schema` equal to 1 and all [completion checks](#check-the-result). A virtual environment can make the direct child a small launcher. Use `max_member_peak_working_set_bytes` for the highest individual member and `guard_sum_rss_bytes` for the largest sampled guard sum. They measure different quantities.
+
 ```powershell
 & $PythonExe -I -B native/run.py --run S --input "$Source" --out "$OutS" --expect-sha256 "$expected"
 if ($LASTEXITCODE -ne 0) { throw 'S failed. Keep incomplete files isolated.' }
@@ -194,7 +198,7 @@ if ($LASTEXITCODE -ne 0) { throw 'C failed. Keep incomplete files isolated.' }
 
 ## Check the result
 
-Require exit code 0, one JSON response on stdout and no `OUT/INCOMPLETE` marker. The response must report the requested `mode` (S or C) and `status=ok`. Child progress goes to stderr. A response alone is insufficient. The marker remains during execution and validation, and survives a failed job. Check for `OUT/stats.json` and a complete `OUT/bundle/` containing `image.png`, `image.json` and `volume.zarr`. Never resume from partial files or treat them as a reference. Use a fresh destination after a failure. The worker's private temp/cache area is under `OUT/tmp`. Keep your independent source and run evidence. The worker's stats do not bind the source digest.
+Require exit code 0, one JSON response on stdout and no `OUT/INCOMPLETE` marker. The response must report the requested `mode` (S or C) and `status=ok`. Child progress goes to stderr. A response alone is insufficient. The launcher creates the marker before dispatch and removes it only after flushing the success JSON. Reject a missing or nonzero exit even if the marker is absent. Check for `OUT/stats.json` and a complete `OUT/bundle/` containing `image.png`, `image.json` and `volume.zarr`. Never resume from partial files or treat them as a reference. Use a fresh destination after a failure. The worker's private temp/cache area is under `OUT/tmp`. Keep your independent source and run evidence. The worker's stats do not bind the source digest.
 
 **Paths.** Give paired readers `OUT/bundle`. For the [optional three-region comparison](CORES.md#3-compare-the-three-completed-jobs-together) give `native/cores.py compare` the accepted S **job root** with `--s "$OutS"`. The S launcher does not start any M jobs. Prepare and monitor all three official M jobs separately. Reject any S, C or M root containing `INCOMPLETE`.
 
@@ -207,6 +211,8 @@ Matching counters alone cannot demonstrate identical predictions. Compare metada
 Try the optional [generated depth shift](COMPARE.md) to see how one supported score can move within the evaluated interval. After both S and C pass their audits, use the [comparison for two completed jobs](COMPARE.md#compare-the-two-completed-native-exports) to check decoded predictions and review storage differences.
 
 ## Generated checks
+
+The [host memory tests](HOST-PEAKS.md#try-the-counters-without-a-model) include a portable mock and an optional exercise that uses real Windows processes. Neither uses a GPU.
 
 Run these tests from the checkout root with the [demo packages](../requirements-demo.txt). They need no provider, weights or GPU. The short-name test is Windows-only. The generated output test uses synthetic native-size output and about 700 MiB of RAM. Keep the temporary directory outside the checkout. The tests substitute the worker and hardware controls. No real inference or live GPU watchdog is tested.
 

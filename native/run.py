@@ -128,8 +128,10 @@ def resources(parent, launch):
     preflight(parent, launch)
 
 
-def dispatch(cmd, dest, timeout):
+def dispatch(cmd, dest, timeout, *, peaks=None):
     from job_guard import supervise
+    if peaks is not None:
+        return supervise(cmd, dest, timeout, peaks=peaks)
     return supervise(cmd, dest, timeout)
 
 
@@ -153,6 +155,7 @@ def parse(argv):
     p.add_argument("--out", type=local_name, help="fresh job directory, outside input and checkout")
     p.add_argument("--expect-sha256", help="independently trusted addressed digest")
     p.add_argument("--timeout-seconds", type=int, help="shorten the worker deadline (1 to 5400)")
+    p.add_argument("--host-peaks", action="store_true", help="require Windows host memory counters in --run JSON")
     args = p.parse_args(argv)
     keys = [s.partition("=")[0] for s in argv if s.startswith("--")]
     if len(set(keys)) != len(keys):
@@ -164,6 +167,8 @@ def parse(argv):
             p.error("supply --input, --out and an independent lowercase --expect-sha256")
     if args.timeout_seconds is not None and (not args.run or not 1 <= args.timeout_seconds <= 5400):
         p.error("--timeout-seconds requires --run and a value in 1..5400")
+    if args.host_peaks and not args.run:
+        p.error("--host-peaks requires --run")
     return args
 
 
@@ -176,17 +181,27 @@ def execute(args):
     resources(dest.parent, bool(args.run))
     if args.check:
         return {"mode": "check", "status": "ok", "gpu_checked": False}
+    options = {}
+    if getattr(args, "host_peaks", False):
+        path = HERE / "host_peaks.py"
+        require(path.is_file() and not path.is_symlink(), "Missing native/host_peaks.py")
+        import host_peaks
+        require(Path(host_peaks.__file__).resolve() == path, "Unexpected host_peaks helper")
+        options["peaks"] = host_peaks.HostPeaks()
     dest.mkdir()
     marker = dest / "INCOMPLETE"
     marker.touch(exist_ok=False)
     cmd = [sys.executable, "-I", "-B", "-u", str(ROOT / WORKERS[args.run]), args.run,
            str(src), str(dest / "bundle"), "2.401", "0", "2", "bf16", str(dest / "stats.json")]
-    code = dispatch(cmd, dest, args.timeout_seconds or 5400)
+    code = dispatch(cmd, dest, args.timeout_seconds or 5400, **options)
     require(type(code) is int and code == 0, f"Worker exited {code}. Keep the job isolated.")
     counters = audit(dest, args.run, src)
     require(type(counters) is dict and set(counters) == {"active","calls","chunk_files","encoded_bytes"}
             and all(type(v) is int and v > 0 for v in counters.values()), "Invalid audit result")
-    return dict(mode=args.run, status="ok", counters=counters), marker
+    result = dict(mode=args.run, status="ok", counters=counters)
+    if options:
+        result["host_peaks"] = options["peaks"].report()
+    return result, marker
 
 
 def main(argv=None):
