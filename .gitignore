@@ -41,6 +41,7 @@ inputs/receipts/
 !measurements.csv
 !extension/resources.csv
 !extension/controls.csv
+!/native/native-comparison.csv
 *.xml
 *.h5
 *.bmp

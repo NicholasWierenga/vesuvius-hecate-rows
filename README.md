@@ -4,7 +4,9 @@ Create a **2D probability PNG and a full-depth 3D Zarr** from one local surface 
 
 **Both original exports matched the paired proposal across four real fields from three surfaces.** The tests cover two [PHerc. 139 crops](RESULTS.md), a [complete coarse PHerc. 9B field and a full-width fine PHerc. 1667 band](extension/README.md). The latter is a strip of a larger render. The checks cover every decoded value, file digest and metadata document. They assess faithful execution. They do not identify ink.
 
-On the fine PHerc. 139 crop, the paired proposal used **4,240 MiB** of temporary blend files. Both Rows and the dense RAM control avoided these files. Rows used **2,139 MiB of peak host memory** against **5,982 MiB** for dense RAM in the first comparison. The dense control finished sooner in both additional fields. On both additional fields, a [simpler overlap control](extension/README.md#additional-overlap-control) also matched every file. It finished sooner and used more host memory than Rows. There is no general speed claim. [Original measurements](measurements.csv) · [Additional measurements](extension/resources.csv)
+[At native resolution](native/RESULTS.md), Rows exported both files for the entire 21,231 × 14,682 PHerc. 9B T2 field. Its worker peaked at **3.704 GiB of host memory**. Both outputs matched the released two-pass Hecate program on three full-width strips covering **9.33%** of the field. The remaining rows have no comparison against that program. An [alternative buffer](native/RESULTS.md#a-simpler-way-to-keep-the-same-blend) matched every exported byte value across the entire field using the same prediction code. The completed runs used separate local supervision. A [Windows launcher trial](native/RESULTS.md#what-the-public-commands-reproduce) stopped before completion.
+
+On the fine PHerc. 139 crop, the paired proposal used **4,240 MiB** of temporary blend files. Both Rows and the dense RAM control avoided these files. Rows used **2,139 MiB** of peak sampled process-tree memory against **5,982 MiB** for dense RAM in the first comparison. The dense control finished sooner in both additional fields. On both additional fields, a [simpler overlap control](extension/README.md#additional-overlap-control) also matched every file. It finished sooner and used more host memory than Rows. There is no general speed claim. [Original measurements](measurements.csv) · [Additional measurements](extension/resources.csv)
 
 ![First paired comparison. Fine peak host memory was 2,139 MiB for Rows versus 5,982 MiB for the full RAM control. Both avoided temporary blend files. GPU memory reservations were identical.](figures/paired-resources.png)
 
@@ -15,6 +17,9 @@ Use the [memory planner](USAGE.md#estimate-resources-before-downloading-weights)
 | Generate a few map and volume pairs on the original patch grid | [Regional command](roi/README.md) · [Fourteen real comparisons](roi/RESULTS.md) |
 | Estimate and check viewer memory | [Opening and zoom](profiles/LARGE.md) · [Verify a copied pair](COPY.md) |
 | Follow the same pixel across overlapping maps | [Three generated regions](roi/EXAMPLE.md) · [Region picker](profiles/DESK.md#open-a-region-set) · [Why coordinates matter](roi/LOCATIONS.md) |
+| Check the native PHerc. 9B result and plan an export | [Native export and official CLI check on 9.33% of the field](native/RESULTS.md) · [Dry plans and Windows launch](native/README.md) · [Verify the native input](native/SOURCE.md) · [Compare three bands](native/CORES.md) |
+| Check a memory-saving change to simple carry | [Copy rows one plane at a time](design/CARRY2.md) · [Compare full-field measurements](native/RESULTS.md#a-simpler-way-to-keep-the-same-blend) |
+| Split a job while preserving patch partners | [Plan the inputs at a specified scratch limit](native/SPLIT.md) · [Catch a misplaced score on generated data](native/COMPARE.md) |
 | Check the complete field and the wide band | [Results](extension/README.md) · [Run the comparison](extension/REPLAY.md) |
 | Run the real provider on invented input | [Linux CPU walkthrough](linux/README.md) |
 | Try the row writer offline | [Four-case worked example](example/README.md) |
@@ -57,7 +62,7 @@ Use a new output directory with an existing parent. The command creates `result/
 
 ## Compare with the official CLI
 
-A final run of the released, two-pass Hecate program on the complete coarse field and the wide fine band preserved exactly the same files as Rows. Its largest temporary blend allocation was 1.23 GiB on 9B and 3.92 GiB on the 1667 band. A simple stripe control also avoided those files. It finished sooner in both cases and used more host memory. [All five methods and the separate controls](extension/README.md).
+A final run of the released, two-pass Hecate program on the complete coarse field and the wide fine band preserved exactly the same files as Rows. Its largest temporary blend allocation was 1.23 GiB on 9B and 3.92 GiB on the 1667 band. A simple stripe control also avoided those files. Compared with Rows, the stripe control finished sooner in both cases and used more host memory. [All five methods and the separate controls](extension/README.md).
 
 ![Peak host memory, temporary files and GPU reservations for five methods on two fields.](figures/additional-fields.png)
 

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="worker-title worker-desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="worker-title">Peak RAM per worker on the native PHerc. 9B field</title>
+  <desc id="worker-desc">One complete export per method. The single-process peak working set was 3.704 GiB for Rows and 4.657 GiB for simple carry. Using unrounded bytes, the Rows peak was 976 MiB (20.47%) below carry. Both methods used the same model, matched on both outputs and wrote no temporary blend files. The separate comparison with the released Hecate CLI covered 9.33% of the rows.</desc>
+  <rect width="640" height="640" fill="#FFFFFF"/>
+  <text x="25" y="40" fill="#395662" font-size="27" font-weight="700">PHerc. 9B · One native export each</text>
+  <text x="25" y="92" fill="#103B45" font-size="41" font-weight="700">Peak RAM per worker</text>
+  <text x="25" y="134" fill="#0F716F" font-size="29" font-weight="700">Rows used 20.47% less than carry</text>
+  <rect x="93" y="166" width="522" height="1.5" fill="#CADADC"/>
+  <rect x="93" y="212" width="522" height="1.5" fill="#CADADC"/>
+  <rect x="93" y="258" width="522" height="1.5" fill="#CADADC"/>
+  <rect x="93" y="304" width="522" height="1.5" fill="#CADADC"/>
+  <rect x="93" y="350" width="522" height="1.5" fill="#CADADC"/>
+  <text x="80" y="175" text-anchor="end" font-size="27" fill="#395662">5 GiB</text>
+  <text x="80" y="221" text-anchor="end" font-size="27" fill="#395662">4</text>
+  <text x="80" y="267" text-anchor="end" font-size="27" fill="#395662">3</text>
+  <text x="80" y="313" text-anchor="end" font-size="27" fill="#395662">2</text>
+  <text x="80" y="359" text-anchor="end" font-size="27" fill="#395662">1</text>
+  <text x="80" y="405" text-anchor="end" font-size="27" fill="#395662">0</text>
+  <rect x="115" y="183" width="235" height="41" fill="#FFFFFF"/>
+  <rect id="gap" x="115" y="181.767929" width="3" height="43.847435" fill="#975500"/>
+  <rect x="115" y="181.767929" width="15" height="3" fill="#975500"/>
+  <rect x="115" y="222.615364" width="15" height="3" fill="#975500"/>
+  <text x="140" y="212" font-size="27" font-weight="700" fill="#884900">976 MiB less</text>
+  <rect id="rows" x="115" y="225.615364" width="219" height="170.384636" fill="#0F716F"/>
+  <rect id="carry" x="372" y="181.767929" width="219" height="214.232071" fill="#103B45"/>
+  <text x="224.5" y="267" text-anchor="middle" font-size="33" font-weight="700" fill="#FFFFFF">3.704 GiB</text>
+  <text x="481.5" y="223" text-anchor="middle" font-size="33" font-weight="700" fill="#FFFFFF">4.657 GiB</text>
+  <rect x="93" y="396" width="522" height="2" fill="#395662"/>
+  <text x="224.5" y="434" text-anchor="middle" font-size="27" font-weight="700" fill="#103B45">Rows (S)</text>
+  <text x="481.5" y="434" text-anchor="middle" font-size="27" font-weight="700" fill="#103B45">Simple carry (C)</text>
+  <rect x="0" y="460" width="640" height="180" fill="#EEF6F5"/>
+  <text x="23" y="496" font-size="27" fill="#103B45">Both methods used the same model.</text>
+  <text x="23" y="535" font-size="27" fill="#103B45">The map and volume matched in full.</text>
+  <text x="23" y="574" font-size="27" fill="#103B45">Neither wrote temporary blend files.</text>
+  <text x="23" y="618" font-size="26" font-weight="700" fill="#0F716F">Official CLI comparison · 9.33% of rows</text>
+</svg>

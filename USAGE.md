@@ -18,7 +18,7 @@ function Invoke-HecatePython {
 Invoke-HecatePython --version
 ```
 
-The adapter uses NumPy, Zarr-Python 3, numcodecs and PyTorch. The generated tests also need Pillow. For an existing trusted local wheelhouse containing all dependencies for this interpreter, the following is an example setup for the **model-free tests**. Skip the installation command if these packages are already installed. Wheels and a complete dependency lock are not included.
+The adapter uses NumPy, Zarr-Python 3, numcodecs and PyTorch. The generated tests also need Pillow. For an existing trusted local wheelhouse containing all dependencies for this interpreter, the following is an example setup for the **model-free tests**. Skip the installation command if these packages are already installed. Supply the wheels locally. The [optional Windows recipe](wheels/README.md) lists exact files for a separate CUDA-enabled setup. The measured installation used pre-existing packages.
 
 ```powershell
 Invoke-HecatePython -m pip install --no-index --find-links ../wheelhouse numpy==2.5.5 zarr==3.5.0 numcodecs==0.18.0 pillow==13.0.0

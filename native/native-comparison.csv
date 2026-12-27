@@ -1,0 +1,118 @@
+category,scope,metric,value,unit,included_in,breakdown,note
+layout,field,width,21231,pixels,,,One full-width native field
+layout,field,height,14682,rows,,,All row indices below are zero based
+layout,field,pitch,2.401,micrometres,,,Forward input order
+layout,field,planes,109,planes,,,Original volume depth
+layout,field,first_scored_z,23,index,,,Inclusive
+layout,field,last_scored_z,84,index,,,Inclusive
+layout,field,scored_planes,62,planes,,,Evaluated depth interval
+layout,field,unscored_planes,47,planes,,,Required zero margins
+coverage,S,map,311713542,pixels,,,Rows export of the entire field
+coverage,S,volume,33976776078,positions,,,Readback of this export. No full-field M comparison
+layout,M_first,input_start,0,row,,,Official two-pass input
+layout,M_first,input_stop,768,row,,,Exclusive
+layout,M_first,core_start,0,row,,,Compared against S
+layout,M_first,core_stop,512,row,,,Exclusive
+coverage,M_first,map,10870272,pixels,comparison.map,by_region,Core only
+coverage,M_first,volume,1184859648,positions,comparison.volume,by_region,All planes in this core
+agreement,M_first,changed,0,values,comparison.changed,by_region,Both decoded outputs
+layout,M_center,input_start,6912,row,,,Official two-pass input
+layout,M_center,input_stop,7680,row,,,Exclusive
+layout,M_center,core_start,7168,row,,,Compared against S
+layout,M_center,core_stop,7424,row,,,Exclusive
+coverage,M_center,map,5435136,pixels,comparison.map,by_region,Core only
+coverage,M_center,volume,592429824,positions,comparison.volume,by_region,All planes in this core
+agreement,M_center,changed,0,values,comparison.changed,by_region,Both decoded outputs
+layout,M_last,input_start,13824,row,,,Official two-pass input
+layout,M_last,input_stop,14682,row,,,Exclusive
+layout,M_last,core_start,14080,row,,,Compared against S
+layout,M_last,core_stop,14682,row,,,Exclusive
+coverage,M_last,map,12781062,pixels,comparison.map,by_region,Core only
+coverage,M_last,volume,1393135758,positions,comparison.volume,by_region,All planes in this core
+agreement,M_last,changed,0,values,comparison.changed,by_region,Both decoded outputs
+coverage,comparison,rows,1370,rows,,,Three disjoint cores
+coverage,comparison,field_share,9.33,percent,,,Share of full XY area rounded to two decimals
+coverage,comparison,map,29086470,pixels,,,S versus M in the selected rows
+coverage,comparison,volume,3170425230,positions,,,Same rows including all zero margins
+coverage,comparison,scored_volume,1803361140,positions,comparison.volume,by_depth,Evaluated depth interval
+coverage,comparison,unscored_volume,1367064090,positions,comparison.volume,by_depth,All zero in both outputs
+agreement,comparison,changed,0,values,,,Both decoded outputs on the three cores only
+agreement,comparison,max_abs_difference,0,byte_units,,,Maximum across both outputs in the cores
+agreement,comparison,aligned_tiles,54282,tile_pairs,,,One count per matched location
+agreement,comparison,matching_stored,16153,tile_pairs,comparison.aligned_tiles,by_storage,Compressed tile digests agreed
+agreement,comparison,absent_both,38129,tile_pairs,comparison.aligned_tiles,by_storage,Neither side stored the tile
+elapsed,S,worker,2769,s,S.local,by_stage,One monitored worker from launch through exit
+elapsed,S,readback,1041,s,S.local,by_stage,Output readback and accounting
+elapsed,S,off_mains,3.75,s,S.local,overlap,Approximate overlap with completed attempt
+elapsed,S,local,3857,s,S.accounted,by_attempt,Completed preflight through close under separate supervision
+elapsed,S,interrupted,340,s,S.accounted,by_attempt,Stopped earlier attempt without a completed export
+elapsed,S,accounted,4197,s,,,Excludes acquisition and recovery gaps
+elapsed,M,preparation,26.70,s,,,Separate preparation of three inputs
+elapsed,M_first,worker,352.98,s,M.workers,by_job,Entire first input including context
+elapsed,M_center,worker,376.92,s,M.workers,by_job,Entire center input including context
+elapsed,M_last,worker,468.33,s,M.workers,by_job,Entire last input including context
+elapsed,M,workers,1198,s,M.local,subtotal,Combined worker time rounded to whole seconds
+elapsed,M_first,off_mains,5.95,s,M.local,overlap,Overlap with first job
+elapsed,M_center,off_mains,2.45,s,M.local,overlap,Overlap with center job
+elapsed,M,local,1242,s,,,Three job intervals including preflight and layout checks without operator gaps
+elapsed,comparison,check,90.23,s,,,Separate three-core comparison including watchdog
+elapsed,later,source,52.46,s,,,Separate verifier call against an independent inventory
+elapsed,later,product,1254.55,s,,,Separate consistency check. A later launcher attempt stopped before completion.
+memory,S,worker_peak,3977154560,bytes,,,Process working set high water mark
+memory,S,tree_peak,3982327808,bytes,,,Largest sample across processes. Samples can miss peaks
+storage,S,blend_files_bytes,0,bytes,,,Temporary blend files only. Excludes row buffers and final files
+storage,S,stored_bytes,966446650,bytes,,,Sum of encoded files and metadata by file length
+storage,S,png_bytes,21985740,bytes,S.stored_bytes,by_file_type,Lossless map file
+storage,S,tile_bytes,944459745,bytes,S.stored_bytes,by_file_type,Stored compressed volume tiles
+storage,S,metadata_bytes,1165,bytes,S.stored_bytes,by_file_type,Three metadata files
+storage,S,stored_tiles,213052,tiles,,,Stored keys only. Omitted tiles read as zeros
+input,S,source_bytes,32309706752,bytes,,,Worker payload at the store boundary. Excludes preflight and checks
+input,S,present_keys,18092,keys,,,Full source chunks present in the local store
+input,S,absent_keys,998,keys,,,Omissions checked against the input inventory
+compute,S,windows,18810,windows,,,Before blank filtering
+compute,S,groups,9405,groups,,,Nominal groups of two before blank filtering
+compute,S,active,18496,windows,,,After blank filtering
+compute,S,calls,9289,calls,,,Groups requiring an evaluation
+memory,C,worker_peak,5000650752,bytes,,,Process working set high water mark
+memory,C,tree_peak,5005721600,bytes,,,Largest sample across processes. Samples can miss peaks
+storage,C,blend_files_bytes,0,bytes,,,Temporary blend files only. Excludes row buffers and final files
+storage,C,stored_bytes,966446650,bytes,,,Sum of encoded files and metadata by file length
+storage,C,png_bytes,21985740,bytes,C.stored_bytes,by_file_type,Lossless map file
+storage,C,tile_bytes,944459745,bytes,C.stored_bytes,by_file_type,Stored compressed volume tiles
+storage,C,metadata_bytes,1165,bytes,C.stored_bytes,by_file_type,Three metadata files
+storage,C,stored_tiles,213052,tiles,,,Stored keys only. Omitted tiles read as zeros
+input,C,source_bytes,32309706752,bytes,,,Worker payload at the store boundary. Excludes preflight and checks
+input,C,present_keys,18092,keys,,,Full source chunks present in the local store
+input,C,absent_keys,998,keys,,,Omissions checked against the input inventory
+compute,C,windows,18810,windows,,,Before blank filtering
+compute,C,groups,9405,groups,,,Nominal groups of two before blank filtering
+compute,C,active,18496,windows,,,After blank filtering
+compute,C,calls,9289,calls,,,Groups requiring an evaluation
+memory,S,planned_arrays_bytes,2536364416,bytes,,,Five planned host arrays. Excludes model and other allocations
+memory,S,gpu_reserved_bytes,5039456256,bytes,,,Peak reserved by PyTorch. Excludes other board users
+memory,S,gpu_allocated_bytes,4437677568,bytes,,,Peak allocated by PyTorch. Do not add to reserved
+memory,C,planned_arrays_bytes,2899146624,bytes,,,Five planned host arrays. Excludes model and other allocations
+memory,C,gpu_reserved_bytes,5039456256,bytes,,,Peak reserved by PyTorch. Excludes other board users
+memory,C,gpu_allocated_bytes,4437677568,bytes,,,Peak allocated by PyTorch. Do not add to reserved
+elapsed,C,worker,2749,s,C.local,by_stage,Monitored process through exit
+elapsed,C,readback,1201,s,C.local,by_stage,Output readback and accounting
+elapsed,C,off_mains,12.25,s,C.local,overlap,Four intervals during worker execution
+elapsed,C,local,3992,s,,,Preflight through closing observation. No subsequent comparison
+coverage,C,map,311713542,pixels,,,Whole overlap export
+coverage,C,volume,33976776078,positions,,,Includes unscored margins
+coverage,carry_check,map,311713542,pixels,,,Full decoded map
+coverage,carry_check,volume,33976776078,positions,,,Full decoded volume with implicit zeros
+agreement,carry_check,map_changed,0,values,,,Changed decoded values
+agreement,carry_check,volume_changed,0,values,,,Changed decoded values
+agreement,carry_check,max_abs_difference,0,byte_units,,,Across the entire map and volume
+agreement,carry_check,matching_stored,213052,tile_pairs,,,Compressed file digests matched
+agreement,carry_check,absent_both,311674,tile_pairs,,,Shared omissions
+agreement,carry_check,single_presence,0,tile_pairs,,,Tile stored on exactly one side
+coverage,carry_check,absent_sites,20020684686,positions,,,Implicit fill excluding padding
+elapsed,carry_check,check,1387.53,s,,,Separate whole comparison including watchdog
+elapsed,preflight,verified_session,64.99,s,,,Independent Windows check including prior installation rehash and asset copies
+elapsed,preflight,application,52.92,s,preflight.verified_session,by_stage,Guarded --check command only. GPU hidden. No inference
+coverage,edge_check,occupied_right,1490,tile_pairs,,,Clipped right column including corner. Present in at least one arm.
+coverage,edge_check,occupied_bottom,0,tile_pairs,,,Clipped bottom row including corner. Present in at least one arm.
+coverage,edge_check,occupied_corner,0,tile_pairs,,,Clipped on both axes. Already included in both edge counts.
+elapsed,delivery,supervised_stop,449.30,s,,,Separate Windows trial through observer refusal. Incomplete. Outside the S comparison.

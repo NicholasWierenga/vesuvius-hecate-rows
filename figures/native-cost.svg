@@ -1,0 +1,61 @@
+<svg aria-labelledby="title summary" xmlns="http://www.w3.org/2000/svg" width="1200" height="1070" viewBox="0 0 1200 1070" role="img">
+  <title id="title">What one native export required</title>
+  <desc id="summary">A local map and 109-plane volume took 64 minutes 17 seconds including readback. The earlier interrupted attempt adds 5 minutes 40 seconds. The worker’s peak working set was 3.704 GiB. Logical export size was 31.934 GiB and stored file lengths totaled 0.900 GiB.</desc>
+  <rect x="0" y="0" width="1200" height="1070" fill="#FFFFFF" />
+  <rect x="54" y="39" width="30" height="6" fill="#0F716F" />
+  <text x="98" y="49" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">NATIVE RESOLUTION    /    ONE LOCAL EXPORT</text>
+  <text x="54" y="109" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="49" font-weight="700" text-anchor="start">What one native export required</text>
+  <text x="54" y="151" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="400" text-anchor="start">21,231 × 14,682 pixels across the full render. Each map and depth sample uses one byte.</text>
+  <rect x="54" y="185" width="1092" height="127" fill="#EEF6F5" />
+  <rect x="477" y="203" width="2" height="91" fill="#CADFDC" />
+  <text x="78" y="217" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">2D MAP</text>
+  <text x="78" y="259" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" text-anchor="start" id="map-sites">311,713,542 pixels</text>
+  <text x="78" y="291" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">One separate map value per pixel</text>
+  <text x="505" y="217" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" text-anchor="start">3D VOLUME</text>
+  <text x="505" y="259" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" text-anchor="start" id="volume-sites">33,976,776,078 positions</text>
+  <text x="505" y="291" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">62 scored planes and 47 unscored planes set to zero</text>
+  <rect x="54" y="338" width="1092" height="294" fill="#103B45" />
+  <text x="82" y="384" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start">Completed run with readback</text>
+  <text x="1118" y="384" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="33" font-weight="700" text-anchor="end" id="completed">64 min 17 s</text>
+  <rect x="82" y="411" width="743.8357" height="31" fill="#61D6B2" id="worker-bar" />
+  <rect x="825.8357" y="411" width="279.5718" height="31" fill="#87C3F6" id="check-bar" />
+  <rect x="1105.4075" y="411" width="12.5925" height="31" fill="#FFD57D" id="other-bar" />
+  <rect x="82" y="469" width="15" height="15" fill="#61D6B2" />
+  <text x="109" y="484" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start">Worker launch to exit</text>
+  <text x="109" y="523" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start" id="worker-duration">46 min 09 s</text>
+  <rect x="438" y="469" width="15" height="15" fill="#87C3F6" />
+  <text x="465" y="484" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start">Readback and accounting</text>
+  <text x="465" y="523" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start" id="check-duration">17 min 21 s</text>
+  <rect x="788" y="469" width="15" height="15" fill="#FFD57D" />
+  <text x="815" y="484" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start">Preflight and other time</text>
+  <text x="815" y="523" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" text-anchor="start" id="other-duration">47 s</text>
+  <rect x="82" y="543" width="1036" height="1" fill="#54767D" />
+  <text x="82" y="578" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" text-anchor="start" id="interruption">An earlier attempt stopped after 5 min 40 s.</text>
+  <text x="1118" y="578" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="end" id="subtotal">Recorded total    69 min 57 s</text>
+  <text x="82" y="609" fill="#D5E6E8" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">The completed run spent 3.75 s off mains. Totals exclude acquisition and recovery gaps.</text>
+  <text x="54" y="688" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="31" font-weight="700" text-anchor="start">Data and memory</text>
+  <text x="1146" y="687" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" text-anchor="end">1 GiB = 1,073,741,824 bytes</text>
+  <rect x="54" y="710" width="1092" height="1" fill="#D5E0E1" />
+  <text x="54" y="745" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Source bytes returned</text>
+  <text x="520" y="745" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="end" id="source">30.091 GiB</text>
+  <text x="554" y="745" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Only complete source chunks were stored.</text>
+  <rect x="54" y="763" width="1092" height="1" fill="#D5E0E1" />
+  <text x="54" y="798" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Logical output</text>
+  <text x="520" y="798" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="end" id="logical">31.934 GiB</text>
+  <text x="554" y="798" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Map and volume, including unscored zeros.</text>
+  <rect x="54" y="816" width="1092" height="1" fill="#D5E0E1" />
+  <text x="54" y="851" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Stored output</text>
+  <text x="520" y="851" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="end" id="encoded">0.900 GiB</text>
+  <text x="554" y="851" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Encoded files and metadata, summed by length.</text>
+  <rect x="54" y="869" width="1092" height="1" fill="#D5E0E1" />
+  <text x="54" y="904" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Peak working set</text>
+  <text x="520" y="904" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="end" id="peak">3.704 GiB</text>
+  <text x="554" y="904" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Worker only. Sampled process tree peaked at 3.709 GiB.</text>
+  <rect x="54" y="922" width="1092" height="1" fill="#D5E0E1" />
+  <text x="54" y="957" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="start">Temporary blend files</text>
+  <text x="520" y="957" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" text-anchor="end" id="scratch">0 B</text>
+  <text x="554" y="957" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Row buffers held the running sums in RAM.</text>
+  <rect x="54" y="975" width="1092" height="1" fill="#D5E0E1" />
+  <text x="54" y="1009" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">Readback checked structure and coverage. This run alone establishes no speed advantage</text>
+  <text x="54" y="1038" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" text-anchor="start">or agreement with a reference. Physical disk traffic and minimum RAM remain unknown.</text>
+</svg>

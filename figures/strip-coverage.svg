@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="664" viewBox="0 0 640 664" role="img" aria-labelledby="scope-title scope-description">
+  <title id="scope-title">Where Hecate Rows and the released Hecate CLI were compared</title>
+  <desc id="scope-description">Three full-width bands cover 9.33% of the field. Compared row numbers, inclusive, are 0 to 511, 7,168 to 7,423, 14,080 to 14,681. The extra 1,024 rows provided context. At each compared pixel the check included the map and all 109 planes.</desc>
+  <rect x="0" y="0" width="640" height="664" fill="#FFFFFF" />
+  <text x="23" y="73" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="61" font-weight="700" textLength="182" lengthAdjust="spacingAndGlyphs">9.33%</text>
+  <text x="239" y="38" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700">of the field compared</text>
+  <text x="239" y="79" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">1,370 of 14,682 rows</text>
+  <rect x="24" y="102" width="592" height="2" fill="#CADFDC" />
+  <text x="24" y="143" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700">Hecate Rows</text>
+  <text x="239" y="143" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">Full field · 21,231 × 14,682</text>
+  <text x="24" y="184" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700">Hecate CLI</text>
+  <text x="239" y="184" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">Three full-width strips</text>
+  <rect x="24" y="213" width="24" height="21" fill="#0F716F" />
+  <text x="57" y="234" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">Compared</text>
+  <rect x="212" y="213" width="24" height="21" fill="#FFD57D" />
+  <text x="245" y="234" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">Context only</text>
+  <rect x="439" y="213" width="24" height="21" fill="#EEF6F5" stroke="#54767D" />
+  <text x="472" y="234" fill="#102F38" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">Other rows</text>
+  <rect x="24" y="276" width="316" height="218.525364" fill="#EEF6F5" id="full-field" stroke="#CADFDC" />
+  <rect x="24" y="276" width="316" height="7.620555" fill="#0F716F" id="first-compared" />
+  <rect x="24" y="283.620555" width="316" height="3.810277" fill="#FFD57D" id="first-after" />
+  <rect x="340" y="278.810277" width="18" height="2" fill="#0F716F" />
+  <text x="370" y="285.810277" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700">First · 512 rows</text>
+  <text x="370" y="324.810277" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">0 ≤ Y &lt; 512</text>
+  <rect x="24" y="378.87749" width="316" height="3.810277" fill="#FFD57D" id="center-before" />
+  <rect x="24" y="382.687768" width="316" height="3.810277" fill="#0F716F" id="center-compared" />
+  <rect x="24" y="386.498045" width="316" height="3.810277" fill="#FFD57D" id="center-after" />
+  <rect x="340" y="383.592907" width="18" height="2" fill="#0F716F" />
+  <text x="370" y="390.592907" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" textLength="225" lengthAdjust="spacingAndGlyphs">Center · 256 rows</text>
+  <text x="370" y="429.592907" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">7,168 ≤ Y &lt; 7,424</text>
+  <rect x="24" y="481.754981" width="316" height="3.810277" fill="#FFD57D" id="tail-before" />
+  <rect x="24" y="485.565258" width="316" height="8.960106" fill="#0F716F" id="tail-compared" />
+  <rect x="340" y="489.045311" width="18" height="2" fill="#0F716F" />
+  <text x="370" y="496.045311" fill="#0F716F" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700">Last · 602 rows</text>
+  <text x="370" y="535.045311" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400" textLength="240" lengthAdjust="spacingAndGlyphs">14,080 ≤ Y &lt; 14,682</text>
+  <text x="24" y="535" fill="#395662" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">Row Y starts at zero.</text>
+  <rect x="0" y="562" width="640" height="102" fill="#103B45" />
+  <text x="24" y="603" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700">Map + 109 planes per compared pixel</text>
+  <text x="24" y="644" fill="#D5E6E8" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="400">62 scored · 47 unscored and set to zero</text>
+</svg>
