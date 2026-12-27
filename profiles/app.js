@@ -11,14 +11,29 @@
     if(element.textContent!==text)element.textContent=text;
   }
   const status=text=>announce("status",text);
+  let regions;
   const retrieve = async (url, signal) => {
     const r = await fetch(url, {credentials: "omit", signal, cache: "no-store"});
-    if (!r.ok) throw new Error("unavailable");
+    if (!r.ok || (regions && r.headers.get("X-Depth-Region")!==regions.name))
+      throw new Error("unavailable");
     return r;
   };
+  if(el("regions")){
+    document.querySelector("main").inert=true;
+    const r=await retrieve("./regions"),index=await r.json();
+    const active=index.regions[index.active]?.bundle;
+    if(index.format!=="hecate-rows-roi-v1" || !Number.isInteger(index.active) ||
+       !active || !location.pathname.endsWith("/"+active+"/") ||
+       r.headers.get("X-Depth-Region")!==active ||
+       index.regions.some((row,i)=>row.bundle!=="region-"+String(i+1).padStart(4,"0")))
+      throw new Error("Wrong region");
+    regions=regionNavigator(index);
+  }
   const info = await (await retrieve("./info")).json();
+  regions?.verify(info);
   const [N,H,W] = info.shape_zyx, [lo,hi] = info.evaluated_z_interval;
   let X = Math.floor(W/2), Y = Math.floor(H/2), Z = Math.floor(N/2);
+  if(regions)[X,Y,Z]=regions.start;
   let cx = W/2, cy = H/2, zoom = 0, fit = 0, atFit = true;
   let overview, layer, point, probeRequest, tileRequest, frame, timer, notice;
   let mapBusy = true, mapFailed = false, pointFailed = false;
@@ -27,7 +42,11 @@
   document.body.dataset.ready = "no";
   el("mode").textContent = info.generated ? "Generated demo" : "Local bundle";
   el("source").textContent = info.generated ? "Invented values" : "Paired output";
-  el("originNote").textContent = (info.generated ? "Generated scores" : "Model scores")+" · 0–255";
+  el("originNote").textContent = (info.generated ? "Generated scores" : "Bundle scores")+" · 0–255";
+  if(regions && !info.generated){
+    el("mode").textContent="Local regions";
+    el("originNote").textContent="Bundle scores · 0–255";
+  }
   el("dimensions").textContent = fmt(W)+" × "+fmt(H)+" · "+N+" planes · Render spacing "+
     info.sampling_um+" µm · "+(info.reverse_z?"Input order restored":"Input order");
   for (const [id,n] of [["x",W],["y",H],["z",N],["zInput",N]]) {
@@ -52,7 +71,8 @@
     const ok = !pointFailed && !mapFailed && point && !mapBusy;
     document.body.dataset.ready = ok ? "yes" : "no";
     const xyDraft = pending();
-    el("copy").disabled = !point || xyDraft || mapFailed || draft;
+    regions?.update(X,Y,Z,xyDraft||draft,!!point&&!pointFailed&&!mapFailed);
+    el("copy").disabled = !point || xyDraft || mapFailed || draft || !!regions?.copyBlocked();
     el("coordNote").classList.toggle("draft",xyDraft);
     announce("coordNote",xyDraft?"XY draft · Inspect to apply · Esc resets":"In fields · Enter applies · Esc cancels");
     zBox.setAttribute("aria-invalid",String(!validZ()));
@@ -279,7 +299,7 @@
     el("selected").textContent="X "+X+"  Y "+Y;
     el("xzAt").textContent="at Y "+Y;
     el("yzAt").textContent="at X "+X;
-    el("cursor").textContent="X "+X+"   Y "+Y;
+    el("cursor").textContent=regions?regions.cursor(X,Y):"X "+X+"   Y "+Y;
     clearCopy();
     point=null;pointFailed=false;
     const {left,top,w,h}=transform(map);
@@ -330,6 +350,16 @@
     renderSelection();
   }
 
+  const k=Math.min(1,800/W,600/H);
+  async function openOverview(){
+    overview=await raster(0,0,W,H,Math.max(1,Math.ceil(W*k)),Math.max(1,Math.ceil(H*k)));
+  }
+  // Do not attach live inspection controls to a failed region bootstrap.
+  if(regions){
+    await openOverview();
+    regions.bind((x,y)=>select(x,y,true),()=>{clearCopy();ready();});
+    document.querySelector("main").inert=false;
+  }
   el("coords").addEventListener("submit",e=>{
     e.preventDefault();
     const a=el("x").valueAsNumber,b=el("y").valueAsNumber;
@@ -399,9 +429,10 @@
       }
     }
     const pos=nativeXY(e,map);
-    el("cursor").textContent=pos?"Pointer X "+pos[0]+"   Y "+pos[1]:"X "+X+"   Y "+Y;
+    el("cursor").textContent=regions?(pos?regions.cursor(...pos):regions.cursor(X,Y)):
+      pos?"Pointer X "+pos[0]+"   Y "+pos[1]:"X "+X+"   Y "+Y;
   };
-  map.onpointerleave=()=>{el("cursor").textContent="X "+X+"   Y "+Y;};
+  map.onpointerleave=()=>{el("cursor").textContent=regions?regions.cursor(X,Y):"X "+X+"   Y "+Y;};
   map.onpointerup=e=>{
     if(!drag||drag.pointer!==e.pointerId)return;
     const pos=nativeXY(e,map),moved=drag.moved;
@@ -434,6 +465,7 @@
     };
   }
   document.addEventListener("keydown",e=>{
+    if(regions && e.target.closest("#regions"))return;
     if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("input,textarea,select"))return;
     const move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(move){e.preventDefault();select(X+move[0],Y+move[1]);}
@@ -441,14 +473,16 @@
     else if(e.key.toLowerCase()==="f")fitMap();
     else if(e.key==="1")nativeView();
   });
-  const k=Math.min(1,800/W,600/H);
-  overview=await raster(0,0,W,H,Math.max(1,Math.ceil(W*k)),Math.max(1,Math.ceil(H*k)));
+  if(!regions)await openOverview();
   resize();
   select(X,Y);
   const watcher=new ResizeObserver(()=>resize());
   for(const canvas of [map,mini,chart,el("xz"),el("yz")])watcher.observe(canvas);
 })().catch(()=>{
   document.body.dataset.ready="no";
+  const note=document.getElementById("regionNote");
+  if(note&&!document.getElementById("regions").hidden)
+    note.textContent="This region could not open. Check the export or select a different region.";
   document.getElementById("profile").setAttribute("aria-label","Depth profile unavailable");
   document.getElementById("copy").disabled=true;
   document.getElementById("storage").textContent="Unavailable";

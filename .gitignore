@@ -29,6 +29,7 @@ temp/
 .pending-*/
 worked/
 generated-demo/
+/rosettes/
 result/
 inputs/capture/
 inputs/cache/

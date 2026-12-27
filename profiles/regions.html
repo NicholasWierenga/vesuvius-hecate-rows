@@ -1,0 +1,25 @@
+  <section id="regions" hidden aria-labelledby="regionTitle" aria-describedby="regionLegend">
+    <div class="region-picker">
+      <h2 id="regionTitle"><label for="regionPick">Region</label></h2>
+      <input id="regionSearch" type="search" placeholder="Filter" aria-label="Filter region names" autocomplete="off" spellcheck="false">
+      <select id="regionPick" aria-describedby="regionBox"></select>
+      <button id="regionOpen" type="button">Open</button>
+    </div>
+    <p class="region-active">Active <span id="regionBox"></span></p>
+
+    <form id="parentCoords" aria-label="Find a pixel on the parent map" aria-describedby="regionLegend">
+      <label for="parentX">Parent X</label>
+      <input id="parentX" type="number" min="0" step="1" inputmode="numeric" required autocomplete="off">
+      <label for="parentY">Y</label>
+      <input id="parentY" type="number" aria-label="Parent Y" min="0" step="1" inputmode="numeric" required autocomplete="off">
+      <button id="parentGo" type="submit">Go</button>
+    </form>
+    <p class="region-selected">Address <span id="regionPixel" aria-live="polite" aria-atomic="true"></span></p>
+
+    <div class="region-overlap">
+      <span id="regionMatchLabel">Matches (<span id="regionCount">0</span>)</span>
+      <div id="regionMatches" role="group" aria-labelledby="regionMatchLabel" aria-describedby="regionPixel"></div>
+    </div>
+    <p id="regionLegend">Parent = full map · Local = region · All indices start at 0</p>
+    <p id="regionNote" role="status" aria-atomic="true"></p>
+  </section>

@@ -1,6 +1,6 @@
 """Serve a single trusted local Hecate pair to a private browser tab."""
 import argparse
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -52,13 +52,32 @@ class LocalServer(ThreadingHTTPServer):
         pass
 
 
-def server_for(pair, *, generated=False):
+def server_for(pair=None, *, generated=False, regions=None):
+    """A URL identifies one fixed bundle. Only the decoded Pair cache is shared."""
+    if (pair is None) == (regions is None):
+        raise ValueError("Choose one input mode")
+    files = ASSETS.copy()
+    if regions is not None:
+        manifest = regions.manifest()
+        count = len(manifest["regions"])
+        generated = generated or manifest["generated"]
+        files.update({"regions.js": ("regions.js", "text/javascript; charset=utf-8"),
+                      "regions.css": ("regions.css", "text/css; charset=utf-8"),
+                      "fragment": ("regions.html", "text/html; charset=utf-8")})
     prefix = "/" + secrets.token_urlsafe(24) + "/"
     if HERE.is_file():
         with ZipFile(HERE) as archive:
-            assets = {k: (mime, archive.read(name)) for k, (name, mime) in ASSETS.items()}
+            assets = {k: (mime, archive.read(name)) for k, (name, mime) in files.items()}
     else:
-        assets = {k: (mime, (HERE / name).read_bytes()) for k, (name, mime) in ASSETS.items()}
+        assets = {k: (mime, (HERE / name).read_bytes()) for k, (name, mime) in files.items()}
+    if regions is not None:
+        mime, html = assets[""]
+        marker = b'  <script src="./app.js"'
+        if html.count(marker) != 1 or html.count(b"  <main>") != 1:
+            raise ValueError("Incompatible viewer assets")
+        html = html.replace(marker, b'  <link rel="stylesheet" href="./regions.css">\n'
+                                    b'  <script src="./regions.js" defer></script>\n' + marker)
+        assets[""] = (mime, html.replace(b"  <main>", assets.pop("fragment")[1] + b"\n  <main>"))
     lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -73,6 +92,8 @@ def server_for(pair, *, generated=False):
             self.send_response(status)
             self.send_header("Cache-Control", "private, no-store")
             self.send_header("Content-Type", mime)
+            if getattr(self, "region", None):
+                self.send_header("X-Depth-Region", self.region)
             self.send_header("Content-Length", str(len(content)))
             self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; "
                              "frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
@@ -93,23 +114,36 @@ def server_for(pair, *, generated=False):
             if not path.startswith(prefix):
                 return self.reply(404)
             name = path[len(prefix):]
+            if regions is not None:
+                match = re.fullmatch(r"(region-([0-9]{4}))/([^/]*)", name)
+                if not match or not 1 <= int(match[2]) <= count:
+                    return self.reply(404)
+                self.region, ordinal, name = match[1], int(match[2])-1, match[3]
             if name in assets and not query:
                 mime, raw = assets[name]
                 return self.reply(200, raw, mime)
-            if name == "info" and not query:
-                return self.reply(200, dict(pair.info(), generated=generated or pair.generated))
-            if name not in ("map", "point"):
+            if name not in ("info", "map", "point") and not (regions is not None and name == "regions"):
+                return self.reply(404)
+            if name in ("info", "regions") and query:
                 return self.reply(404)
             try:
-                args = arguments(query, ("x", "y", "w", "h", "ow", "oh") if name == "map" else ("x", "y"))
-                # Serialize all large decodes. Concurrent requests share one bounded cache.
+                if name in ("map", "point"):
+                    args = arguments(query, ("x", "y", "w", "h", "ow", "oh") if name == "map" else ("x", "y"))
+                # Hold the lock across both selection and use. No request can
+                # evict another request's image during a crop or inspection.
+                mime = "application/json"
                 with lock:
-                    if name == "map":
-                        result = pair.map_png(*args)
-                        mime = "image/png"
+                    if name == "regions":
+                        result = dict(regions.manifest(), active=ordinal)
                     else:
-                        result = pair.inspect(*args)
-                        mime = "application/json"
+                        current = pair if regions is None else regions.pair(ordinal)
+                        if name == "info":
+                            result = dict(current.info(), generated=generated or current.generated)
+                        elif name == "map":
+                            result = current.map_png(*args)
+                            mime = "image/png"
+                        else:
+                            result = current.inspect(*args)
             except (KeyError, ValueError, TypeError, OSError, RuntimeError, OverflowError):
                 return self.reply(422, {"error": "Region unavailable. Check the bounds and original bundle."})
             return self.reply(200, result, mime)
@@ -119,7 +153,8 @@ def server_for(pair, *, generated=False):
         do_PUT = do_DELETE = do_HEAD = do_OPTIONS = do_POST
 
     server = LocalServer(("127.0.0.1", 0), Handler)
-    return server, f"http://127.0.0.1:{server.server_port}{prefix}"
+    first = "region-0001/" if regions is not None else ""
+    return server, f"http://127.0.0.1:{server.server_port}{prefix}{first}"
 
 
 @contextmanager
@@ -144,14 +179,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("bundle", type=Path, nargs="?", help="Complete trusted local paired output directory")
     parser.add_argument("--demo", action="store_true", help="Use only generated values in a temporary directory")
+    parser.add_argument("--regions", metavar="ROOT",
+                        help="Inspect an explicit completed local hecate-rows-roi-v1 set")
     parser.add_argument("--open", action="store_true", help="Open this local URL in your default browser")
     args = parser.parse_args()
-    if args.demo == (args.bundle is not None):
-        parser.error("Choose --demo or supply one complete local bundle.")
+    multiple = args.regions is not None
+    if sum((args.demo, args.bundle is not None, multiple)) != 1 or (multiple and not args.regions.strip()):
+        parser.error("Choose --demo, a complete local bundle or --regions ROOT.")
     blosc.set_nthreads(1)
     try:
-        with zarr.config.set({"async.concurrency": 1, "threading.max_workers": 1}), open_pair(args.bundle) as pair:
-            server, url = server_for(pair, generated=args.demo)
+        if multiple:
+            from regions import LaunchError, Regions
+            try:
+                source = closing(Regions(args.regions))
+            except LaunchError as exc:
+                print(f"Cannot open region set. {exc}", file=sys.stderr)
+                return 1
+        else:
+            source = open_pair(args.bundle)
+        with zarr.config.set({"async.concurrency": 1, "threading.max_workers": 1}), source as selected:
+            server, url = server_for(regions=selected) if multiple else server_for(selected, generated=args.demo)
             with server:
                 print("Depth Desk | Ctrl+C stops this private local server.")
                 print(url, flush=True)
@@ -161,7 +208,8 @@ def main():
     except KeyboardInterrupt:
         return 0
     except (OSError, ValueError, RuntimeError, KeyError, TypeError, OverflowError):
-        print("Unable to open this local pair. Check its format, completeness and dependencies.", file=sys.stderr)
+        kind = "region set" if multiple else "pair"
+        print(f"Unable to open this local {kind}. Check its format, completeness and dependencies.", file=sys.stderr)
         return 1
     return 0
 

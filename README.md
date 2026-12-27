@@ -12,6 +12,8 @@ Use the [memory planner](USAGE.md#estimate-resources-before-downloading-weights)
 
 | Goal | Start here |
 | --- | --- |
+| Generate a few map and volume pairs on the original patch grid | [Regional command](roi/README.md) · [Fourteen real comparisons](roi/RESULTS.md) |
+| Follow the same pixel across overlapping maps | [Three generated regions](roi/EXAMPLE.md) · [Region picker](profiles/DESK.md#open-a-region-set) |
 | Check the complete field and the wide band | [Results](extension/README.md) · [Run the comparison](extension/REPLAY.md) |
 | Run the real provider on invented input | [Linux CPU walkthrough](linux/README.md) |
 | Try the row writer offline | [Four-case worked example](example/README.md) |
