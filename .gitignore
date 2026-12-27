@@ -39,6 +39,7 @@ inputs/receipts/
 *.csv
 !measurements.csv
 !extension/resources.csv
+!extension/controls.csv
 *.xml
 *.h5
 *.bmp

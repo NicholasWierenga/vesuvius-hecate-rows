@@ -1,4 +1,16 @@
-# Hecate Rows on a complete coarse field and a full-width fine band
+# Five ways to produce the same Hecate outputs
+
+**The [official two-pass CLI](STOCK.md) and Hecate Rows produced identical files** on a complete 9.604 µm field of PHerc. 9B and a full-width 2.399 µm band of PHerc. 1667. Rows avoided the 1.23 and 3.92 GiB of temporary blending files used by the release. Its single-process peak working set was 41.3% and 45.1% lower respectively.
+
+The [overlap control](#additional-overlap-control) is the harder comparison. It also needed no temporary blend files and produced identical files. Rows used 3.55% less peak process memory on 9B and 18.18% less on the wide band. The overlap method finished sooner in both one-off runs. None of the tested programs ran out of memory.
+
+![Memory in MiB for the same output pair. The 1667 band used 3247 MiB of host memory with Rows, 3969 with overlap and 5915 with the original CLI.](../figures/additional-fields.png)
+
+The figure uses single-process peaks across all five methods. These results span the original field comparison, two later overlap checks, and a final two-pass comparison. Measurements are machine-specific. The controls share these inputs and are not independent samples of the population of surfaces.
+
+[Original six jobs](resources.csv) · [Four later controls](controls.csv) · [Reproduce the original six](REPLAY.md) · [Overlap instructions](../carry_case/REPLAY.md) · [Official two-pass instructions](STOCK.md)
+
+## First six field jobs
 
 **Both outputs matched in all four direct comparisons.** The two fields contain 35,692,516 PNG pixels and 2,175,745,460 Zarr positions, counting each site once. Each comparison included implicit fill and edge tiles. The decoded values, three metadata documents and file digests all agreed, including digests of the compressed chunks. Both outputs were nonempty. All planes outside the evaluated depth interval were zero.
 
@@ -12,7 +24,7 @@ The streamed and dense methods both avoided temporary blend files. On the fine b
 * **S** runs Hecate Rows with the [release provider](https://huggingface.co/scrollprize/hecate/blob/9cb86e500e944b11a06a7020403cde5dffb5bcb2/hecate.py) at 9cb86e50 and the proposal’s shared feature helper. It reuses rows as soon as later windows can no longer reach them.
 * **D** uses the same reader, batch order, helper and output writer as S. It keeps the full float blend in host RAM. This comparison isolates the effect of retiring rows more closely than P versus S.
 
-All three use the same checkpoint per field and BF16. The measured computation, worker and comparison logic agree with Hecate Rows [revision b6639d64](https://github.com/NicholasWierenga/vesuvius-hecate-rows/tree/b6639d649f237c827e1f223cc653dc9b01977184). The public package normalized line endings and changed the launcher’s interpreter variable. The replay script here is a separate interface to that package. The official two-pass program was outside these runs.
+All three use the same checkpoint per field and BF16. The measured computation, worker and comparison logic agree with Hecate Rows [revision b6639d64](https://github.com/NicholasWierenga/vesuvius-hecate-rows/tree/b6639d649f237c827e1f223cc653dc9b01977184). The public package normalized line endings and changed the launcher’s interpreter variable. The replay script here is a separate interface to that package. The official two-pass program was measured separately after these six runs and the two overlap checks.
 
 **PHerc0009B T2, segment 20250510172804.** The full level-2 XY field contains 21 × 3,671 × 5,308 values in Z,Y,X order after averaging original layers [13,97) in groups of four. Its isotropic pitch is 9.604 µm. The earlier PHerc0139 coarse crop used 9.596 µm. Both use the nominal 9.6 µm checkpoint. The new test ran in reverse with stride 32 and batch 8. It evaluated Z [3,19) in input coordinates. S and D were each compared with P.
 
@@ -90,6 +102,38 @@ Could a simpler method do the same work? After seeing the first results on the 1
 | Post-check seconds | 0.658 | 50.614 |
 
 Windows recorded a brief single-process peak that the periodic tree samples missed for C. For this comparison use the single-process high-water marks when discussing the peak. C carries 128 extra float rows alongside its 256-row stripe. It needs a smaller pending byte buffer. Only C's post-check includes a full comparison with S. S had already been saved as the reference. The duration of one run per method cannot settle throughput.
+
+### Second overlap check on PHerc. 9B
+
+We chose this case after the band result to test how much of the difference remained at the coarse pitch. We kept the 9B S result unchanged, then ran the same overlap implementation with 32 carried rows. C and S made the same 2,343 calls, with 1,218 input key requests each. The complete files and decoded outputs matched.
+
+| PHerc. 9B field | Rows S | Overlap C |
+|---|---:|---:|
+| Blend and pending buffers, bytes | 47,559,680 | 112,474,112 |
+| Single-process peak, MiB | 1,746.5 | 1,810.8 |
+| Sampled process-tree peak, MiB | 1,751.3 | 1,815.6 |
+| CUDA allocated peak, MiB | 2,375.2 | 2,375.2 |
+| CUDA reserved peak, MiB | 3,984 | 3,984 |
+| Monitored worker seconds | 531.172 | 508.000 |
+| Input check seconds | 0.713 | 0.404 |
+| Post-check seconds | 63.862 | 27.608 |
+
+The 64.3 MiB peak difference is much smaller than the 721.5 MiB difference on the band. The S post-check compared against P. The C post-check compared against S. The monitored times exclude those post-checks.
+
+## Official two-pass comparison
+
+Finally, we ran the [unmodified release at 9cb86e50](https://huggingface.co/scrollprize/hecate/blob/9cb86e500e944b11a06a7020403cde5dffb5bcb2/hecate.py) with both output flags on each field, first the band and then the complete coarse field. M uses the original model to carry out two full traversals in one invocation. The proposed shared-pass implementation P and our shared kernel take a different route to the two outputs. We compared each M output to the preserved S files on its field.
+
+| Run | Worker seconds | Peak process MiB | Sampled tree MiB | Peak blend files, bytes | Input requests | Returned input bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| 1667 M | 368.953 | 5,914.6 | 5,907.5 | 4,213,780,480 | 6,916 | 11,515,199,488 |
+| 1667 S | 141.843 | 3,247.0 | 3,251.8 | 0 | 992 | 1,644,773,376 |
+| 9B M | 1,138.656 | 2,975.5 | 2,979.6 | 1,325,025,424 | 58,788 | 20,102,971,392 |
+| 9B S | 531.172 | 1,746.5 | 1,751.3 | 0 | 1,218 | 414,597,120 |
+
+Both checks covered every image pixel and volume position, including fill and unscored planes. The metadata and all encoded files agreed. Both heads were nonempty on both fields. One brief peak on the M band was missed by the process-tree samples. The separately sampled safety monitor reported a minimum of 44.4 GiB available host RAM on the band and 42.9 GiB on the coarse field. Other local research was running, including source preparation and CPU checks. No model-accuracy conclusion or repeatable speed ranking follows.
+
+**Why the temporary numbers differ from a cumulative counter.** The official PNG and 3D passes use different files. The first pass mapped 145,861,632 bytes on the band and 175,371,012 on 9B. The later 3D pass determined the peak in each case. The cumulative amounts created were 4,359,642,112 and 1,500,396,436 bytes respectively. The intervals and concurrent totals were checked with Windows file observations. These totals exclude the final outputs, the source and model caches. The input counters count Zarr requests and successful payload bytes. They do not measure physical disk traffic.
 
 ## Scope and credits
 
