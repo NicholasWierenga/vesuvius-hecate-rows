@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="570" viewBox="0 0 384 570" role="img" aria-labelledby="title desc">
+  <title id="title">Why the deferred design can park 38 completed rows</title>
+  <desc id="desc">The 602 by 495 example uses 256-row patches at stride 128. Each bar shows 256 depth rows after a sweep. At Y zero, Frontier stores 128 completed rows as bytes and keeps 128 unfinished rows as sums. The deferred alternative stores 90 completed rows as bytes and keeps 38 completed rows and 128 unfinished rows as sums. At Y 256 the next start is only 90 rows away. Both layouts now have 90 completed rows as bytes and 166 unfinished rows as sums.</desc>
+  <rect width="384" height="570" rx="10" fill="#faf9f4"/>
+  <g font-family="Arial, sans-serif" fill="#123735" font-size="17">
+    <text x="16" y="34" font-size="25" font-weight="700">Why 38 rows change roles</text>
+    <text x="16" y="60">602 × 495 · 256-row patches · stride 128</text>
+    <text x="16" y="96">Rows (S) reserves 256 rows for sums</text>
+    <text x="16" y="119">and a separate 256-row byte stripe.</text>
+    <rect x="16" y="141" width="17" height="17" fill="#006754"/>
+    <text x="44" y="156">Complete · rounded to bytes</text>
+    <rect x="16" y="168" width="17" height="17" fill="#ffcd80"/>
+    <text x="44" y="183">Complete · parked as float sums</text>
+    <rect x="16" y="195" width="17" height="17" fill="#29537b"/>
+    <text x="44" y="210">Unfinished · still adding to sums</text>
+    <path d="M16 230H368 M16 422H368" fill="none" stroke="#b6c6bf"/>
+    <text x="16" y="257" font-size="20" font-weight="700">Regular step · Y = 0 to 128</text>
+    <text x="16" y="284">Frontier (F) · shared storage</text>
+    <rect x="16" y="294" width="176" height="36" fill="#006754"/>
+    <rect x="192" y="294" width="176" height="36" fill="#29537b"/>
+    <text x="16" y="358">Deferred design (D) · separate banks</text>
+    <rect x="16" y="368" width="123.75" height="36" fill="#006754"/>
+    <rect x="139.75" y="368" width="52.25" height="36" fill="#ffcd80"/>
+    <rect x="192" y="368" width="176" height="36" fill="#29537b"/>
+    <text x="16" y="450" font-size="20" font-weight="700">Short step · Y = 256 to 346</text>
+    <text x="16" y="477">F and D · all 166 sum rows stay live</text>
+    <rect x="16" y="487" width="123.75" height="36" fill="#006754"/>
+    <rect x="139.75" y="487" width="228.25" height="36" fill="#29537b"/>
+    <g font-size="19" font-weight="700" text-anchor="middle" fill="#ffffff">
+      <text x="104" y="319">128 rounded</text>
+      <text x="280" y="319">128 live</text>
+      <text x="77.875" y="393">90 rounded</text>
+      <text x="165.875" y="393" fill="#123735">38</text>
+      <text x="280" y="393">128 live</text>
+      <text x="77.875" y="512">90 rounded</text>
+      <text x="253.875" y="512">166 live</text>
+    </g>
+    <text x="16" y="552" fill="#425d5d">Each bar counts 256 rows in one column.</text>
+  </g>
+</svg>

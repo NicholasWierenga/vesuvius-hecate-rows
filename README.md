@@ -19,6 +19,8 @@ Use the [memory planner](USAGE.md#estimate-resources-before-downloading-weights)
 | Follow the same pixel across overlapping maps | [Three generated regions](roi/EXAMPLE.md) · [Region picker](profiles/DESK.md#open-a-region-set) · [Why coordinates matter](roi/LOCATIONS.md) |
 | Check the native PHerc. 9B result and plan an export | [Native export and official CLI check on 9.33% of the field](native/RESULTS.md) · [Dry plans and Windows launch](native/README.md) · [Verify the native input](native/SOURCE.md) · [Compare three bands](native/CORES.md) |
 | Check a memory-saving change to simple carry | [Copy rows one plane at a time](design/CARRY2.md) · [Compare full-field measurements](native/RESULTS.md#a-simpler-way-to-keep-the-same-blend) |
+| Compare the buffer choices on generated data | [Two measured CPU workloads](design/BANDS.md) · [Try the three-way carry check](design/CARRY_STREAM.md) |
+| Compare a different way to buffer both outputs | [Try the optional Frontier CPU reducer](design/FRONTIER.md). Check the shape and callback rules first. |
 | Split a job while preserving patch partners | [Plan the inputs at a specified scratch limit](native/SPLIT.md) · [Catch a misplaced score on generated data](native/COMPARE.md) |
 | Check the complete field and the wide band | [Results](extension/README.md) · [Run the comparison](extension/REPLAY.md) |
 | Run the real provider on invented input | [Linux CPU walkthrough](linux/README.md) |
@@ -30,6 +32,8 @@ Use the [memory planner](USAGE.md#estimate-resources-before-downloading-weights)
 | Compare storage, parity and time on Windows | [GPU comparison](REPRODUCE.md#prepare-the-gpu-comparison) and [measurement notes](NOTES.md) |
 
 ## Try it without a model
+
+Already have NumPy? From the checkout root, `python -I -B design/check_io.py` exercises the row and tile outputs of the streaming reducer on generated arrays. It needs no model, source scan or image writer.
 
 From a new Python 3.12 environment in the project root, run the four-case example. It uses invented input and writes into a new local folder. The last command plans a 4,096 × 4,096 field without allocating the volume.
 
@@ -43,7 +47,7 @@ The example should print four passes. A separate [CPU and CUDA setup](USAGE.md) 
 
 ## Inspect both predictions locally
 
-[Depth Desk](profiles/DESK.md) opens the completed folder directly. Choose an exact map pixel to see the depth scores at the same location, with uncomputed planes marked separately. The preview uses invented data. For [one native map](profiles/LARGE.md#zooming-one-saved-native-map), the revised reader peaked at 365 MiB through a simulated zoom, down from 662 MiB. Passing the source box directly to Pillow rendered the zoomed view faster at a similar memory cost, but changed five of 26 test views. These are distinct model outputs and a zero value alone cannot establish what is in the source.
+[Depth Desk](profiles/DESK.md) opens a completed Hecate prediction folder directly. The four-case `worked` example above tests the writer and uses a fixture label that the profile readers reject. To inspect scores, use the [generated rosette walkthrough](roi/EXAMPLE.md) or the [built-in Depth Desk demo](profiles/DESK.md#try-the-generated-example). Choose an exact map pixel to see the depth scores at the same location, with uncomputed planes marked separately. The preview uses invented data. For [one native map](profiles/LARGE.md#zooming-one-saved-native-map), the revised reader peaked at 365 MiB through a simulated zoom, down from 662 MiB. Passing the source box directly to Pillow rendered the zoomed view faster at a similar memory cost, but changed five of 26 test views. These are distinct model outputs and a zero value alone cannot establish what is in the source.
 
 ![Generated Depth Desk preview with aligned map and depth views.](figures/depth-desk.png)
 
