@@ -379,6 +379,7 @@
     if(!point||el("copy").disabled)return;
     clearCopy();
     const token=copyId, {x,y}=point;
+    const focus=document.activeElement, scroll=window.scrollY;
     const text=JSON.stringify([{x,y}]);
     let manual=false;
     try {await navigator.clipboard.writeText(text);}
@@ -386,8 +387,10 @@
     if(token!==copyId||el("copy").disabled)return;
     feedback=manual?"Copy manually · "+text:"Copied X "+x+"  Y "+y+" for profiles.py";
     ready();
-    if(manual)el("status").scrollIntoView({block:"nearest"});
-    else notice=setTimeout(()=>{feedback="";ready();},2400);
+    // A late success should not pull someone back after they move on.
+    if(manual||(document.activeElement===focus&&window.scrollY===scroll))
+      el("status").scrollIntoView({block:"nearest"});
+    if(!manual)notice=setTimeout(()=>{feedback="";ready();},2400);
   };
   el("z").oninput=e=>depth(e.target.valueAsNumber);
   function commitDepth() {

@@ -13,7 +13,8 @@ Use the [memory planner](USAGE.md#estimate-resources-before-downloading-weights)
 | Goal | Start here |
 | --- | --- |
 | Generate a few map and volume pairs on the original patch grid | [Regional command](roi/README.md) · [Fourteen real comparisons](roi/RESULTS.md) |
-| Follow the same pixel across overlapping maps | [Three generated regions](roi/EXAMPLE.md) · [Region picker](profiles/DESK.md#open-a-region-set) |
+| Estimate and check viewer memory | [Opening and zoom](profiles/LARGE.md) · [Verify a copied pair](COPY.md) |
+| Follow the same pixel across overlapping maps | [Three generated regions](roi/EXAMPLE.md) · [Region picker](profiles/DESK.md#open-a-region-set) · [Why coordinates matter](roi/LOCATIONS.md) |
 | Check the complete field and the wide band | [Results](extension/README.md) · [Run the comparison](extension/REPLAY.md) |
 | Run the real provider on invented input | [Linux CPU walkthrough](linux/README.md) |
 | Try the row writer offline | [Four-case worked example](example/README.md) |
@@ -37,7 +38,7 @@ The example should print four passes. A separate [CPU and CUDA setup](USAGE.md) 
 
 ## Inspect both predictions locally
 
-[Depth Desk](profiles/DESK.md) opens the completed folder directly. Choose an exact map pixel to see the depth scores at the same location, with uncomputed planes marked separately. The preview uses invented data. These are distinct model outputs and a zero value alone cannot establish what is in the source.
+[Depth Desk](profiles/DESK.md) opens the completed folder directly. Choose an exact map pixel to see the depth scores at the same location, with uncomputed planes marked separately. The preview uses invented data. For [one native map](profiles/LARGE.md#zooming-one-saved-native-map), the revised reader peaked at 365 MiB through a simulated zoom, down from 662 MiB. Passing the source box directly to Pillow rendered the zoomed view faster at a similar memory cost, but changed five of 26 test views. These are distinct model outputs and a zero value alone cannot establish what is in the source.
 
 ![Generated Depth Desk preview with aligned map and depth views.](figures/depth-desk.png)
 

@@ -4,7 +4,7 @@ Choose rectangles in a local surface render. Receive one map and one full-depth 
 
 **Already have the full outputs?** [Read points directly](../profiles/README.md) or open [Depth Desk](../profiles/DESK.md). Both avoid inference. For a large fraction of the image, the [row writer](../USAGE.md) can be cheaper because it releases finished rows.
 
-[Model-free exercise](EXAMPLE.md) · [Recreate the two plans](CASES.md) · [Real comparisons](RESULTS.md) · [Input cache](TILES.md)
+[Model-free exercise](EXAMPLE.md) · [Recreate the two plans](CASES.md) · [Real comparisons](RESULTS.md) · [Input cache](TILES.md) · [Transfer a point](LOCATIONS.md)
 
 ## Try it without a model
 

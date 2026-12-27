@@ -5,7 +5,7 @@ Paired metadata cannot establish completeness or identify a damaged copy.
 The evaluated interval is declared by metadata. Outside it we do no reads.
 """
 from collections import OrderedDict
-from contextlib import contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from io import BytesIO
 from pathlib import Path
 import stat
@@ -14,6 +14,7 @@ from threading import Lock
 import numpy as np
 from numcodecs import blosc
 from PIL import Image
+from PIL import __version__ as PILLOW_VERSION
 
 from profiles import metadata, parse, QueryError
 
@@ -24,6 +25,8 @@ CACHE_TILES = 256                 # 16 MiB decoded, plus bookkeeping
 MAX_PIXELS = 384 * 1024**2        # 384 MiB cached in Pillow mode L
 MAX_AXIS = 131072
 MAX_VIEW = 2048
+LARGE_CROP = 32 * 1024**2
+BAND_PIXELS = 4 * 1024**2
 _OPEN_LOCK = Lock()
 _ZERO = np.zeros((SIDE, SIDE), dtype=np.uint8)
 
@@ -79,6 +82,27 @@ def _read_map(path, w, h):
     except Exception:
         image.close()
         raise
+
+
+def _reduce_crop(image, x, y, w, h, ow, oh):
+    """Preserve both uint8 BOX roundings and the integer origin of each axis."""
+    # Pillow 13.0.0 Resample.c chooses the pass order from crop dimensions.
+    # Split only the axis that is untouched by the first pass.
+    vertical = h - oh > 2 * (w - ow)
+    extent, length = (w, h) if vertical else (h, w)
+    step = max(1, BAND_PIXELS // length)
+    with closing(Image.new("L", (w, oh) if vertical else (ow, h))) as stage:
+        for i in range(0, extent, step):
+            n = min(step, extent - i)
+            if vertical:
+                box, size, at = (x+i, y, x+i+n, y+h), (n, oh), (i, 0)
+            else:
+                box, size, at = (x, y+i, x+w, y+i+n), (ow, n), (0, i)
+            with _checked_size():
+                band = image.crop(box)
+            with closing(band), closing(band.resize(size, Image.Resampling.BOX)) as first:
+                stage.paste(first, at)
+        return stage.resize((ow, oh), Image.Resampling.BOX)
 
 
 class Pair:
@@ -226,9 +250,16 @@ class Pair:
         with self._lock:
             try:
                 self._stationary()
-                with _checked_size():
-                    crop = self._image.crop((x, y, x+w, y+h))
-                with crop, BytesIO() as out:
+                # Borrow the resident map for full-frame reductions only.
+                # Pillow can round a translated resize box differently from a crop.
+                if (x, y, w, h) == (0, 0, self.w, self.h) and (out_w, out_h) != (w, h):
+                    source = nullcontext(self._image)
+                elif PILLOW_VERSION == "13.0.0" and w * h > LARGE_CROP:
+                    source = closing(_reduce_crop(self._image, x, y, w, h, out_w, out_h))
+                else:
+                    with _checked_size():
+                        source = self._image.crop((x, y, x+w, y+h))
+                with source as crop, BytesIO() as out:
                     if (out_w, out_h) == crop.size:
                         crop.save(out, format="PNG")
                     else:

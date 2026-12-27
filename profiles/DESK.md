@@ -53,8 +53,12 @@ The directory and its origins must come from a trusted producer. Agreement betwe
 
 ## Inspect the grid
 
+Use the numeric **Render Z** field for exact depth. A short section display can have fewer vertical pixels than depth planes. A click can then select a neighboring plane. If you reach Z 25 and want Z 24, press `[` once on the map, or type 24 in **Render Z** and press Enter. Check the selected Z in the score readout. The wheel zooms the map but may change a focused number field. On a narrow display the status stays in the page flow so the depth values remain visible when you scroll. Very short displays still need scrolling.
+
+If the same map value appears at another local address, check the [parent coordinates and depth profile](../roi/LOCATIONS.md) too.
+
 - **Select** by clicking the large map, clicking the overview, or entering an exact zero-based column X and row Y. Press Enter or **Inspect** to apply typed coordinates. Press Escape to discard a draft. The chart header identifies the committed pixel. Outside input fields, use arrow keys for one-pixel steps.
-- **Navigate** by dragging the map, using the wheel or the zoom buttons. Press **1** to request one-to-one scale centered on the selected pixel. Check the resolution badge. Views wider or taller than 2,048 pixels can still use averaged data at this zoom. **F** fits the entire map. Reduced maps use box averages for display. A click is mapped back to the native grid, rounding down inside the image bounds. The numeric readout always uses the original PNG byte. Use 1:1, a larger zoom or the number inputs when a displayed pixel covers multiple samples.
+- **Navigate** by dragging the map, using the wheel or the zoom buttons. Press **1** to request one-to-one scale centered on the selected pixel. Check the resolution badge. Views wider or taller than 2,048 pixels can still use averaged data at this zoom. **F** fits the entire map. Reduced previews use Pillow’s BOX filter. At extreme reductions, rounding can change even a uniform strip. A click is mapped back to the native grid, rounding down inside the image bounds. The numeric readout always uses the original PNG byte. Use 1:1, a larger zoom or the number inputs when a displayed pixel covers multiple samples.
 - **Choose depth** by clicking or dragging along the plot, moving the slider, typing a Z index or using **[** and **]**. Press Enter or leave a valid Z field to apply it. Escape restores the committed value. Dots, where space permits, identify individual samples. Lines connect neighboring samples for display. Only integer planes have values. Hatched margins are unscored. A valid zero is different from an unscored plane.
 - **Check context** in the two local sections. X × Z fixes Y, and Y × Z fixes X. Both show up to 64 neighbors on each side. Z increases down the sections and to the right along the profile. Click a section to move the location and depth together. The mint guide marks the selected column and the orange guide marks the current plane. Sections fit each axis separately. Clipped spans change apparent slope and width. The plot and both sections include logical zero fills. Only the selected 3D byte has a storage label.
 
@@ -69,6 +73,16 @@ python -B profiles/profiles.py "PATH_TO_COMPLETE_BUNDLE" --xy 255 256 --referenc
 
 The reference index supplies context for the whole profile. For a particular Z, find its position in `z_native` and use that position in `head3d_u8`. A plane missing from `z_native` is unscored. Batch queries are usually simpler in this CLI.
 
+### Reading the scores on a phone
+
+Both captures show the same [generated rosette](../roi/EXAMPLE.md) at local X 160, Y 160, render Z 3. Both 390 × 844 viewports have reached the bottom of the page. The earlier status bar covered the numbers. You can now see the map value and the value at the selected depth together.
+
+| Earlier layout | Revised layout |
+| --- | --- |
+| ![The status bar covers the two readings above the profile.](../figures/rosette-earlier.png) | ![The map byte 204 and depth byte 51 are visible below Render Z.](../figures/rosette-revised.png) |
+
+On a narrow screen, **Copy** can scroll to reveal a confirmation. The button may move. Check the message before tapping again.
+
 ## Required input
 
 Supply a trusted, stationary local directory containing the original matching `image.png`, `image.json` and `volume.zarr`. The supported layout is the paired Hecate output with a single-channel 8-bit PNG and Zarr v2, unsigned 8-bit Z,Y,X, 1 × 256 × 256 file-per-chunk tiles, dot keys, C order, Blosc Zstd and zero fill. The reader cross-checks sidecars, dimensions, spacing, order, depth interval, model profile and selected tile frames. It rejects cropped or transformed products that disagree with their sidecars. It cannot authenticate identity or detect every incomplete copy.
@@ -76,7 +90,7 @@ Supply a trusted, stationary local directory containing the original matching `i
 - Verify the export separately before use. Missing in-range Zarr chunks read as logical zero. This is correct for omitted all-fill tiles in a complete bundle. A lost tile can look identical. The viewer does not scan the volume for stray keys or inspect unscored planes. Do not use a pending directory, edit files in place or combine products from different runs.
 - The reported Z is in the supplied render, including on reversed runs. The writer has already restored input order. A coarse render can be depth-pooled, and a crop can have a separate origin. No raw scan coordinates, physical surface or sheet identity are inferred.
 - Scores are separate quantized head bytes on a fixed 0–255 scale. Divide by 255 for the quantized model value. The model produces the 2D map separately from the 3D samples. Masking or quantization can result in zero. The paired files alone cannot establish CT support, ink, text or meaning.
-- Full 2D grayscale pixels are kept in memory. The viewer accepts at most 384 Mi pixels and at most 131,072 pixels on either XY axis. Large reduced views can require an additional large crop and resize buffers. The sparse reader may have a lower default Pillow image-size limit. For a trusted complete local bundle, [set an explicit cap on pixels for a single query](README.md#query-a-large-local-map) after verifying the size, origin and required memory. The Zarr volume is read on demand. One selection touches at most three spatial tiles per evaluated plane, up to 186 distinct tile keys for fine and 48 for coarse. The 256-entry cache holds at most 16 MiB of decoded tiles, separate from the PNG, Python, codecs and browser memory.
+- Full 2D grayscale pixels are kept in memory. The viewer accepts at most 384 Mi pixels and at most 131,072 pixels on either XY axis. For memory estimates and the Pillow 13.0.0 banded path see [Opening and zoom](LARGE.md). For copied outputs, [check completeness](../COPY.md) first. The sparse reader may have a lower default Pillow image-size limit. For a trusted complete local bundle, [set an explicit cap on pixels for a single query](README.md#query-a-large-local-map) after verifying the size, origin and required memory. The Zarr volume is read on demand. One selection touches at most three spatial tiles per evaluated plane, up to 186 distinct tile keys for fine and 48 for coarse. The 256-entry cache holds at most 16 MiB of decoded tiles, separate from the PNG, Python, codecs and browser memory.
 - The application does not save a selection history or contact external services. During a region change, a URL fragment briefly carries the prepared parent X, Y and Z. The browser or terminal can retain addresses. Use a private session for sensitive work. The loopback service returns map regions and numerical profiles to your own browser. Run only on a trusted machine and use permitted data privately. The tool supplies no data permissions.
 
 ## Check the source package

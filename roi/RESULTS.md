@@ -83,6 +83,10 @@ We ran the paired Rows kernel on fresh grids for each tight crop and for the sma
 
 Counts include overlaps. For these exact 9B requests, prefer expanded crops to reduce calls from 37 to 25. The same approach failed the zero-difference test on the band. The controls shared a loaded model per field. They tested agreement only. The cause of each difference remains unverified.
 
+## Reuse the correct coordinates
+
+A [follow-up check](LOCATIONS.md) compares carrying the parent address with repeating local coordinates in the next map. A matching map value can conceal a different depth profile.
+
 ## What changed after the field tests
 
 The field tests used the regional predictor and writer before the optional launch check and the multiple-region viewer were added. The two versions use the same patch selection, tile reader and score arithmetic. The later `--expect-plan` option adds a settings check and an optional launch record. The [generated lists and plans](CASES.md) reproduce the two schedules. We have not repeated GPU inference with the final distribution.
