@@ -26,7 +26,15 @@ def _input_identity(path):
 
     def stamp(info):
         return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
-                info.st_ctime_ns, info.st_nlink)
+                info.st_nlink, getattr(info, "st_birthtime_ns", None), info.st_ctime_ns)
+
+    def same_open_file(expected, opened):
+        # On Windows the path and descriptor can report different ctime
+        # semantics. Compare each full stamp with its own later observation.
+        # Across APIs use birth time plus the file ID, size, mtime and links.
+        if os.name == "nt" and opened[-2] is not None:
+            return expected[:-1] == opened[:-1]
+        return expected == opened
 
     def checked(node, directory):
         info = node.lstat()
@@ -55,10 +63,9 @@ def _input_identity(path):
                                    or Path(part).is_reserved() for part in path.parts[1:]):
             raise ValueError
         before = snapshot()
-        expected = before[1]
         with open(path, "rb", opener=opener) as source:
             first = os.fstat(source.fileno())
-            if not stat.S_ISREG(first.st_mode) or stamp(first) != expected:
+            if not stat.S_ISREG(first.st_mode) or not same_open_file(before[1], stamp(first)):
                 raise ValueError
             header = source.read(8)
             if (header[:6] != b"\x93NUMPY"
@@ -72,7 +79,7 @@ def _input_identity(path):
                     raise ValueError
                 digest.update(block)
                 size += len(block)
-            if source.read(1) or stamp(os.fstat(source.fileno())) != expected:
+            if source.read(1) or stamp(os.fstat(source.fileno())) != stamp(first):
                 raise ValueError
         if snapshot() != before:
             raise ValueError
